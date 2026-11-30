@@ -1,0 +1,138 @@
+import { expect, test } from "@playwright/test";
+
+test("major application routes render with each supported locale", async ({ page, context }) => {
+  const routes = [
+    ["/", { en: "Dashboard", fr: "Tableau de bord", ar: "لوحة التحكم" }],
+    ["/calendar", { en: "Calendar", fr: "Calendrier", ar: "التقويم" }],
+    ["/patients", { en: "Patients", fr: "Patients", ar: "المرضى" }],
+    ["/waiting-room", { en: "Waiting Room", fr: "Salle d’attente", ar: "غرفة الانتظار" }],
+    ["/clinic-hours", { en: "Clinic settings", fr: "Paramètres du cabinet", ar: "إعدادات العيادة" }],
+    ["/appointments/new", { en: "New appointment", fr: "Nouveau rendez-vous", ar: "موعد جديد" }],
+    ["/patients/new", { en: "Add patient", fr: "Ajouter un patient", ar: "إضافة مريض" }],
+  ] as const;
+  const titles = {
+    en: "Ember | Clinic dashboard",
+    fr: "Ember | Tableau de bord du cabinet",
+    ar: "Ember | لوحة تحكم العيادة",
+  };
+  for (const locale of ["en", "fr", "ar"] as const) {
+    await context.clearCookies();
+    await context.addCookies([{ name: "ember-v3-locale", value: locale, url: "http://127.0.0.1:3000" }]);
+    for (const [route, contextLabel] of routes) {
+      await page.goto(route);
+      await expect(page.locator("html")).toHaveAttribute("lang", locale);
+      await expect(page).toHaveTitle(titles[locale]);
+      await expect(page.locator(".app-page-context")).toHaveText(contextLabel[locale]);
+      await expect(page.locator("main")).toBeVisible();
+    }
+    await page.goto("/patients/new");
+    await expect(page.getByLabel(locale === "fr" ? "Nom complet" : locale === "ar" ? "الاسم الكامل" : "Full name")).toBeVisible();
+    await page.goto("/appointments/new");
+    await expect(page.getByLabel(locale === "fr" ? "Date et heure du rendez-vous" : locale === "ar" ? "تاريخ الموعد ووقته" : "Appointment date and time")).toBeVisible();
+  }
+
+  const patientName = "Élodie D’Ávila Test";
+  const appointmentNote = "Follow-up note: preserve this text.";
+  await context.clearCookies();
+  await page.goto("/patients/new");
+  await page.getByLabel("Full name").fill(patientName);
+  await page.getByLabel("Phone").fill("+216 22 345 678");
+  await page.getByLabel("Email").fill("elodie@example.test");
+  await page.getByLabel("Address").fill("12 rue de la Santé");
+  await page.getByRole("button", { name: "Save patient" }).click();
+  await expect(page.getByRole("heading", { name: patientName })).toBeVisible();
+  const patientPath = new URL(page.url()).pathname;
+
+  await page.goto("/clinic-hours");
+  for (const dayForm of await page.locator(".clinic-day-form").all()) {
+    await dayForm.getByLabel("Open", { exact: true }).check();
+    await dayForm.getByLabel("Opens").fill("08:00");
+    await dayForm.getByLabel("Closes").fill("17:00");
+    await dayForm.getByRole("button", { name: "Save day" }).click();
+    await expect(dayForm.getByRole("status")).toHaveText("Saved");
+  }
+
+  await page.goto("/appointments/new");
+  await page.locator('[name="patientId"]').selectOption({ label: patientName });
+  const appointmentDate = new Date();
+  appointmentDate.setDate(appointmentDate.getDate() + 45);
+  const pad = (value: number) => String(value).padStart(2, "0");
+  const appointmentDateTime = `${appointmentDate.getFullYear()}-${pad(appointmentDate.getMonth() + 1)}-${pad(appointmentDate.getDate())}T10:00`;
+  await page.locator('[name="dateTime"]').fill(appointmentDateTime);
+  await page.getByLabel("Appointment notes").fill(appointmentNote);
+  await page.getByRole("button", { name: "Book appointment" }).click();
+  await expect(page.getByText(appointmentNote)).toBeVisible();
+  const appointmentPath = new URL(page.url()).pathname;
+  const origin = new URL(page.url()).origin;
+
+  const localizedContexts = {
+    en: { patient: "Patient record", patientEdit: "Edit patient", appointment: "Appointment", appointmentEdit: "Edit appointment", status: "Scheduled" },
+    fr: { patient: "Dossier patient", patientEdit: "Modifier le patient", appointment: "Rendez-vous", appointmentEdit: "Modifier le rendez-vous", status: "Planifié" },
+    ar: { patient: "ملف المريض", patientEdit: "تعديل بيانات المريض", appointment: "الموعد", appointmentEdit: "تعديل الموعد", status: "مجدول" },
+  } as const;
+  for (const locale of ["en", "fr", "ar"] as const) {
+    await context.clearCookies();
+    await context.addCookies([{ name: "ember-v3-locale", value: locale, url: origin }]);
+    await page.goto(patientPath);
+    await expect(page.locator(".app-page-context")).toHaveText(localizedContexts[locale].patient);
+    await expect(page.getByRole("heading", { name: patientName })).toBeVisible();
+    await expect(page.locator(".patient-details")).toContainText("12 rue de la Santé");
+    await expect(page.locator(".patient-details dd").nth(0)).toHaveAttribute("dir", "ltr");
+    await expect(page.locator(".patient-details dd").nth(0)).toHaveText("+216 22 345 678");
+    await expect(page.locator(".patient-details dd").nth(1)).toHaveText("elodie@example.test");
+    await expect(page.locator(".patient-details dd").nth(3)).toHaveAttribute("dir", "auto");
+    if (locale === "ar") await expect(page.locator("h1")).toHaveAttribute("dir", "auto");
+    await page.goto(`${patientPath}/edit`);
+    await expect(page.locator(".app-page-context")).toHaveText(localizedContexts[locale].patientEdit);
+    await expect(page.getByLabel(locale === "fr" ? "Nom complet" : locale === "ar" ? "الاسم الكامل" : "Full name")).toHaveValue(patientName);
+    await page.goto(appointmentPath);
+    await expect(page.locator(".app-page-context")).toHaveText(localizedContexts[locale].appointment);
+    await expect(page.getByText(appointmentNote)).toBeVisible();
+    await expect(page.locator(".user-entered-value")).toHaveAttribute("dir", "auto");
+    await expect(page.locator(".patient-status").first()).toHaveText(localizedContexts[locale].status);
+    await page.goto(`${appointmentPath}/edit`);
+    await expect(page.locator(".app-page-context")).toHaveText(localizedContexts[locale].appointmentEdit);
+  }
+});
+
+test("language preference updates document metadata and persists in a browser cookie", async ({ page, context }) => {
+  await context.clearCookies();
+  await page.goto("/");
+
+  const root = page.locator("html");
+  await expect(root).toHaveAttribute("lang", "en");
+  await expect(root).toHaveAttribute("dir", "ltr");
+
+  await page.getByRole("button", { name: "Open Customizer" }).click();
+  const dialog = page.getByRole("dialog", { name: "Customize Ember" });
+  const language = dialog.locator("#workspace-language");
+  await expect(language).toHaveValue("en");
+  await expect(language).toHaveAttribute("aria-label", "Language");
+  await language.selectOption("fr");
+  await expect(root).toHaveAttribute("lang", "fr");
+  await expect(root).toHaveAttribute("dir", "ltr");
+  await expect.poll(async () => (await context.cookies()).find((cookie) => cookie.name === "ember-v3-locale")?.value).toBe("fr");
+
+  await page.goto("/calendar");
+  await expect(root).toHaveAttribute("lang", "fr");
+  await expect(root).toHaveAttribute("dir", "ltr");
+  await page.reload();
+  await expect(root).toHaveAttribute("lang", "fr");
+
+  await page.getByRole("button", { name: "Ouvrir la personnalisation" }).click();
+  const frenchDialog = page.getByRole("dialog");
+  const frenchLanguage = frenchDialog.locator("#workspace-language");
+  await expect(frenchLanguage).toHaveAttribute("aria-label", "Langue");
+  await frenchLanguage.selectOption("ar");
+  await expect(root).toHaveAttribute("lang", "ar");
+  await expect(root).toHaveAttribute("dir", "rtl");
+  await expect(frenchDialog.locator("#workspace-language")).toHaveAttribute("aria-label", "اللغة");
+  await expect.poll(async () => (await context.cookies()).find((cookie) => cookie.name === "ember-v3-locale")?.value).toBe("ar");
+
+  await page.goto("/waiting-room");
+  await expect(root).toHaveAttribute("lang", "ar");
+  await expect(root).toHaveAttribute("dir", "rtl");
+  await page.reload();
+  await expect(root).toHaveAttribute("lang", "ar");
+  await expect(root).toHaveAttribute("dir", "rtl");
+});

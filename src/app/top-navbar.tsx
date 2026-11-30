@@ -1,6 +1,8 @@
 import type { RefObject } from "react";
 import Link from "next/link";
 import { Icon } from "./dashboard-icon";
+import { useLocale } from "@/i18n/locale-provider";
+import { translate } from "@/i18n/messages";
 
 type TopNavbarProps = {
   currentPage: string;
@@ -14,26 +16,27 @@ type TopNavbarProps = {
 };
 
 export function TopNavbar({ currentPage, clinicSettingsActive, onOpenMenu, menuButtonRef, menuExpanded, onOpenCustomizer, customizerButtonRef, customizerExpanded }: TopNavbarProps) {
+  const { locale } = useLocale();
   return (
     <header className="app-topbar">
-      <button className="mobile-menu-button" type="button" ref={menuButtonRef} aria-label="Open navigation menu" aria-haspopup="dialog" aria-expanded={menuExpanded} aria-controls="mobile-navigation-drawer" onClick={onOpenMenu}>
+      <button className="mobile-menu-button" type="button" ref={menuButtonRef} aria-label={translate(locale, "Open navigation menu")} aria-haspopup="dialog" aria-expanded={menuExpanded} aria-controls="mobile-navigation-drawer" onClick={onOpenMenu}>
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
       </button>
-      <div className="app-page-context" aria-label="Current page">
-        <span>{currentPage}</span>
+      <div className="app-page-context" aria-label={translate(locale, "Current page")}>
+        <span>{translate(locale, currentPage)}</span>
       </div>
       <div className="app-topbar-actions">
-        <Link className={`topbar-action topbar-settings${clinicSettingsActive ? " topbar-action-active" : ""}`} href="/clinic-hours" aria-label="Clinic settings" aria-current={clinicSettingsActive ? "page" : undefined} title="Clinic settings">
+        <Link className={`topbar-action topbar-settings${clinicSettingsActive ? " topbar-action-active" : ""}`} href="/clinic-hours" aria-label={translate(locale, "Clinic settings")} aria-current={clinicSettingsActive ? "page" : undefined} title={translate(locale, "Clinic settings")}>
           <Icon name="settings" />
-          <span>Clinic settings</span>
+          <span>{translate(locale, "Clinic settings")}</span>
         </Link>
-        <button className="topbar-action topbar-customizer" type="button" ref={customizerButtonRef} aria-haspopup="dialog" aria-expanded={customizerExpanded} aria-label="Open Customizer" title="Open Customizer" onClick={onOpenCustomizer}>
+        <button className="topbar-action topbar-customizer" type="button" ref={customizerButtonRef} aria-haspopup="dialog" aria-expanded={customizerExpanded} aria-label={translate(locale, "Open Customizer")} title={translate(locale, "Open Customizer")} onClick={onOpenCustomizer}>
           <Icon name="sparkle" />
-          <span>Customizer</span>
+          <span>{translate(locale, "Customizer")}</span>
         </button>
-        <span className="topbar-cabinet" aria-label="Shared cabinet account">
+        <span className="topbar-cabinet" aria-label={translate(locale, "Shared cabinet")}>
           <span className="topbar-cabinet-indicator" aria-hidden="true" />
-          <span>Shared cabinet</span>
+          <span>{translate(locale, "Shared cabinet")}</span>
         </span>
       </div>
     </header>

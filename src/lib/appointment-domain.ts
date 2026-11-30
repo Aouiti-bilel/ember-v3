@@ -7,16 +7,16 @@ export const APPOINTMENT_MINUTES = 30;
 export const appointmentInputSchema = z.object({
   patientId: z.string().min(1, "Choose a patient."),
   dateTime: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:(00|30)$/, "Appointments start on the hour or half-hour."),
-  type: z.enum([AppointmentType.CONSULTATION, AppointmentType.FOLLOW_UP, AppointmentType.CHECK_UP]),
+  type: z.enum([AppointmentType.CONSULTATION, AppointmentType.FOLLOW_UP, AppointmentType.CHECK_UP], { error: "Choose a valid appointment type." }),
   notes: z.string().trim().max(2000, "Notes must be 2,000 characters or fewer.").optional(),
 });
 
 export const clinicDayInputSchema = z.object({
   isOpen: z.boolean(),
-  opensAt: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
-  closesAt: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
-  breakStartsAt: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
-  breakEndsAt: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
+  opensAt: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Enter a valid time using the 24-hour HH:MM format.").optional(),
+  closesAt: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Enter a valid time using the 24-hour HH:MM format.").optional(),
+  breakStartsAt: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Enter a valid time using the 24-hour HH:MM format.").optional(),
+  breakEndsAt: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Enter a valid time using the 24-hour HH:MM format.").optional(),
 }).superRefine((day, context) => {
   if (!day.isOpen) return;
   if (!day.opensAt || !day.closesAt || day.opensAt >= day.closesAt) {
