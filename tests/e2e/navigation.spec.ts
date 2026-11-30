@@ -1,0 +1,119 @@
+import { expect, test } from "@playwright/test";
+
+const destinations = [
+  { path: "/", label: "Dashboard", context: "Dashboard" },
+  { path: "/calendar", label: "Calendar", context: "Calendar" },
+  { path: "/appointments", label: "Calendar", context: "Calendar", expectedPath: "/calendar" },
+  { path: "/appointments/new", label: "Calendar", context: "New appointment" },
+  { path: "/patients", label: "Patients", context: "Patients" },
+  { path: "/patients/new", label: "Patients", context: "Add patient" },
+  { path: "/waiting-room", label: "Waiting Room", context: "Waiting Room" },
+  { path: "/clinic-hours", label: "Working hours", context: "Clinic settings", navigationName: "Clinic settings" },
+];
+
+test("sidebar adapts across desktop and tablet while retaining route states", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/");
+  const sidebar = page.getByRole("complementary", { name: "Ember application sidebar" });
+  const pageContext = page.locator(".app-page-context");
+  await expect(pageContext).toHaveText("Dashboard");
+  await expect(page.getByRole("link", { name: "Clinic settings" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Open Customizer" })).toBeEnabled();
+  await expect(page.getByText("Shared cabinet")).toBeVisible();
+  await expect(sidebar).toHaveCSS("width", "248px");
+  await page.screenshot({ path: "test-results/navigation-desktop.png", fullPage: true });
+
+  for (const route of destinations) {
+    await page.goto(route.path);
+    if (route.expectedPath) await expect(page).toHaveURL(new RegExp(`${route.expectedPath}$`));
+    const navigation = page.getByRole("navigation", { name: route.navigationName ?? "Primary navigation" });
+    await expect(navigation.getByRole("link", { name: route.label, exact: true })).toHaveAttribute("aria-current", "page");
+    await expect(pageContext).toHaveText(route.context);
+  }
+
+  await page.setViewportSize({ width: 900, height: 1000 });
+  await page.goto("/");
+  await expect(sidebar).toHaveCSS("width", "72px");
+  await expect(page.locator(".app-main")).toHaveCSS("width", "828px");
+  await expect(page.getByRole("button", { name: "Open navigation menu" })).toBeHidden();
+  await expect(pageContext).toHaveText("Dashboard");
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.screenshot({ path: "test-results/navigation-tablet.png", fullPage: true });
+  for (const route of destinations) {
+    await page.goto(route.path);
+    if (route.expectedPath) await expect(page).toHaveURL(new RegExp(`${route.expectedPath}$`));
+    const navigation = page.getByRole("navigation", { name: route.navigationName ?? "Primary navigation" });
+    const link = navigation.getByRole("link", { name: route.label, exact: true });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute("title", route.label);
+    await expect(link).toHaveAttribute("aria-current", "page");
+    await expect(pageContext).toHaveText(route.context);
+  }
+  await page.goto("/calendar");
+  const calendarLink = page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Calendar", exact: true });
+  await calendarLink.hover();
+  await expect.poll(() => calendarLink.evaluate((element) => getComputedStyle(element, "::after").opacity)).toBe("1");
+});
+
+test("mobile navigation drawer supports keyboard, focus return, scroll lock, and route selection", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.screenshot({ path: "test-results/navigation-mobile.png", fullPage: true });
+
+  const sidebar = page.getByRole("complementary", { name: "Ember application sidebar" });
+  const menuButton = page.getByRole("button", { name: "Open navigation menu" });
+  const pageContext = page.locator(".app-page-context");
+  await expect(sidebar).toBeHidden();
+  await expect(menuButton).toBeVisible();
+  await expect(page.locator(".app-topbar")).toHaveCSS("height", "56px");
+  await expect(page.getByRole("link", { name: "Clinic settings" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Open Customizer" })).toBeEnabled();
+  await expect(page.getByText("Shared cabinet")).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+  await menuButton.focus();
+  await page.keyboard.press("Enter");
+
+  const drawer = page.getByRole("dialog", { name: "Navigation" });
+  const closeButton = drawer.getByRole("button", { name: "Close navigation menu" });
+  const brandLink = drawer.getByRole("link", { name: "Ember dashboard" });
+  const workingHoursLink = drawer.getByRole("link", { name: "Working hours", exact: true });
+  await expect(drawer).toBeVisible();
+  await expect(closeButton).toBeVisible();
+  await expect(closeButton).toBeFocused();
+  await expect.poll(() => page.evaluate(() => [document.documentElement.style.overflow, document.body.style.overflow])).toEqual(["hidden", "hidden"]);
+  await page.waitForTimeout(220);
+  await page.screenshot({ path: "test-results/navigation-mobile-drawer.png", fullPage: true });
+
+  await brandLink.focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect(workingHoursLink).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(brandLink).toBeFocused();
+  await closeButton.focus();
+  await page.keyboard.press("Escape");
+  await expect(drawer).toHaveCount(0);
+  await expect(menuButton).toBeFocused();
+  await expect.poll(() => page.evaluate(() => [document.documentElement.style.overflow, document.body.style.overflow])).toEqual(["", ""]);
+
+  await menuButton.press("Enter");
+  let reopenedDrawer = page.getByRole("dialog", { name: "Navigation" });
+  await reopenedDrawer.getByRole("button", { name: "Close navigation menu" }).click();
+  await expect(reopenedDrawer).toHaveCount(0);
+  await expect(menuButton).toBeFocused();
+
+  await menuButton.press("Enter");
+  reopenedDrawer = page.getByRole("dialog", { name: "Navigation" });
+  await reopenedDrawer.getByRole("link", { name: "Patients", exact: true }).click();
+  await expect(page).toHaveURL(/\/patients$/);
+  await expect(reopenedDrawer).toHaveCount(0);
+  await expect(menuButton).toBeFocused();
+
+  for (const route of destinations.filter((item) => ["/", "/calendar", "/patients", "/waiting-room", "/clinic-hours"].includes(item.path))) {
+    await page.goto(route.path);
+    await expect(pageContext).toHaveText(route.context);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  }
+});
