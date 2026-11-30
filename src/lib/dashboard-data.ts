@@ -1,3 +1,5 @@
+import { AppointmentStatus } from "@/generated/prisma/enums";
+
 export type DashboardMetric = {
   label: string;
   value: number;
@@ -15,6 +17,28 @@ export type Appointment = {
   status: "Completed" | "In consultation" | "Upcoming";
 };
 
+export type VisitTypeCount = { label: string; count: number; color: string };
+const remainingExcludedStatuses: readonly AppointmentStatus[] = [
+  AppointmentStatus.COMPLETED,
+  AppointmentStatus.CANCELLED,
+  AppointmentStatus.NO_SHOW,
+  AppointmentStatus.LEFT,
+];
+
+export function calculateDashboardKpis(todayStatuses: readonly AppointmentStatus[], waitingCount: number) {
+  return {
+    today: todayStatuses.length,
+    completed: todayStatuses.filter((status) => status === AppointmentStatus.COMPLETED).length,
+    remaining: todayStatuses.filter((status) => !remainingExcludedStatuses.includes(status)).length,
+    waiting: waitingCount,
+  };
+}
+
+export function patientInitials(name: string) {
+  return name.trim().split(/\s+/u).slice(0, 2).map((part) => part.slice(0, 1).toLocaleUpperCase()).join("");
+}
+
+// Approved Phase 1 preview data remains in place until the dashboard has a protected data boundary.
 export const dashboardMetrics = [
   { label: "Today's Appointments", value: 8, detail: "Across today's schedule", icon: "calendar", tone: "blue" },
   { label: "Completed", value: 3, detail: "Visits completed today", icon: "check", tone: "green" },
@@ -50,7 +74,7 @@ export const weeklyAppointments = weeklyAppointmentBaseline.map((item) => ({
   count: item.day === todayLabel ? 8 : item.count,
 }));
 
-export const visitOverview = [
+export const visitOverview: VisitTypeCount[] = [
   { label: "General", count: 18, color: "#347e73" },
   { label: "Follow-up", count: 12, color: "#76b8a6" },
   { label: "Routine", count: 8, color: "#f0bb67" },

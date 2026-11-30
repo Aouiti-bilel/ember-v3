@@ -6,4 +6,7 @@ node_modules/
 src/generated/prisma/
 prisma/*.db
 prisma/*.db-journal
+prisma/ember-e2e-*.log
+test-results/
+playwright-report/
 *.tsbuildinfo

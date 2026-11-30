@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum AppointmentType {
+  CONSULTATION
+  FOLLOW_UP
+  CHECK_UP
+  EMERGENCY
+}
+
+enum AppointmentSource {
+  SCHEDULED
+  WALK_IN
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  CONFIRMED
+  WAITING
+  IN_CONSULTATION
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+  LEFT
+}
+
+model Patient {
+  id                 String        @id @default(cuid())
+  fullName           String
+  normalizedFullName String
+  phone              String?
+  normalizedPhone    String?
+  email              String?
+  address            String?
+  dateOfBirth        String?
+  archivedAt         DateTime?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+  appointments       Appointment[]
+
+  @@index([normalizedPhone])
+  @@index([normalizedFullName, dateOfBirth])
+  @@index([archivedAt, normalizedFullName])
+}
+
+model Appointment {
+  id            String            @id @default(cuid())
+  patientId     String
+  date          DateTime
+  type          AppointmentType
+  source        AppointmentSource @default(SCHEDULED)
+  status        AppointmentStatus @default(SCHEDULED)
+  arrivedAt     DateTime?
+  queuePriority Boolean           @default(false)
+  notes         String?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  patient       Patient           @relation(fields: [patientId], references: [id], onDelete: Restrict)
+
+  @@index([date, status])
+  @@index([source, type, status, date])
+  @@index([status, queuePriority, arrivedAt])
+  @@index([patientId, date])
+}
+
+model ClinicDaySchedule {
+  id            String  @id @default(cuid())
+  weekday       Int     @unique
+  isOpen        Boolean @default(false)
+  opensAt       String?
+  closesAt      String?
+  breakStartsAt String?
+  breakEndsAt   String?
+}

@@ -1,5 +1,6 @@
 import { nextConsultation, waitingPatients } from "@/lib/dashboard-data";
 import { Icon } from "./dashboard-icon";
+import Link from "next/link";
 
 export function NextConsultationCard() {
   return (
@@ -23,17 +24,18 @@ export function QuickActions() {
         <div><p className="section-kicker">SHORTCUTS</p><h2 id="quick-title">Quick actions</h2></div>
       </div>
       <div className="quick-links">
-        <a className="quick-link" href="#today-appointments">
+        <Link className="quick-link" href="/calendar">
           <span className="quick-icon quick-icon-green"><Icon name="calendar" /></span>
           <span><strong>Review schedule</strong><small>Go to today&apos;s appointments</small></span>
           <Icon name="chevron" className="quick-chevron" />
-        </a>
-        <a className="quick-link" href="#waiting-room">
+        </Link>
+        <Link className="quick-link" href="/waiting-room">
           <span className="quick-icon quick-icon-peach"><Icon name="people" /></span>
           <span><strong>Check waiting room</strong><small>See patients waiting now</small></span>
           <Icon name="chevron" className="quick-chevron" />
-        </a>
+        </Link>
       </div>
+      <Link className="patients-shortcut" href="/patients">Manage patient records →</Link>
     </section>
   );
 }
@@ -56,6 +58,7 @@ export function WaitingRoomSummary() {
         ))}
       </ul>
       <p className="fixture-note">Sample waiting list for dashboard preview</p>
+      <Link className="waiting-link" href="/waiting-room">Open Waiting Room <Icon name="arrow" /></Link>
     </section>
   );
 }
