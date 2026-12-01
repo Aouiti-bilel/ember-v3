@@ -35,6 +35,7 @@ function currentPageContext(pathname: string) {
   if (pathname.startsWith("/patients/")) return "Patient record";
   if (pathname === "/waiting-room") return "Waiting Room";
   if (pathname === "/clinic-hours") return "Clinic settings";
+  if (pathname === "/sign-in") return "Sign in";
   return "Ember";
 }
 

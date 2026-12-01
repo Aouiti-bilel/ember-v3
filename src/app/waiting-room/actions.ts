@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { AppointmentSource, AppointmentStatus, AppointmentType } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/prisma";
 import { findDuplicateCandidates, normalizePatientInput, patientInputSchema } from "@/lib/patient-domain";
+import { requireAuthenticatedSession } from "@/lib/auth-server";
 
 export type WalkInState = {
   error?: string;
@@ -28,6 +29,7 @@ function revalidateWaitingRoom() {
 }
 
 export async function createWalkInAction(_previous: WalkInState, formData: FormData): Promise<WalkInState> {
+  await requireAuthenticatedSession();
   const values = valuesFrom(formData);
   if (!["existing", "new"].includes(values.patientMode)) return { error: "Choose a patient option.", values };
   if (![AppointmentType.CONSULTATION, AppointmentType.FOLLOW_UP, AppointmentType.CHECK_UP, AppointmentType.EMERGENCY].includes(values.type as AppointmentType)) return { error: "Choose a valid appointment type.", values };
@@ -79,6 +81,7 @@ export async function createWalkInAction(_previous: WalkInState, formData: FormD
 }
 
 export async function setEmergencyPriorityAction(appointmentId: string, formData: FormData) {
+  await requireAuthenticatedSession();
   const priority = formData.get("priority") === "true";
   const appointment = await prisma.appointment.findUniqueOrThrow({ where: { id: appointmentId }, select: { type: true, status: true } });
   if (appointment.type !== AppointmentType.EMERGENCY || appointment.status !== AppointmentStatus.WAITING) redirect("/waiting-room");

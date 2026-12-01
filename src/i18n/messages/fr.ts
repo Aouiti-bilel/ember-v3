@@ -71,5 +71,14 @@ export const fr = {
     Unknown: "Inconnu",
   }, {
     "Ember | Clinic dashboard": "Ember | Tableau de bord du cabinet", "A focused view of today's clinic schedule and waiting room.": "Une vue claire du planning du cabinet et de la salle d’attente aujourd’hui.",
+    "Sign in": "Se connecter", "Sign in to Ember": "Se connecter à Ember", "SHARED CABINET ACCESS": "ACCÈS AU CABINET PARTAGÉ",
+    "Use your shared cabinet credentials to continue.": "Utilisez les identifiants du cabinet partagé pour continuer.", Password: "Mot de passe",
+    "Signing in…": "Connexion en cours…", "The email or password is incorrect.": "L’adresse e-mail ou le mot de passe est incorrect.",
+    "Too many sign-in attempts. Wait a moment and try again.": "Trop de tentatives. Patientez un instant puis réessayez.",
+    "Sign-in is temporarily unavailable. Please try again.": "La connexion est momentanément indisponible. Veuillez réessayer.",
+    "Your session is validated securely and expires automatically.": "Votre session est vérifiée de manière sécurisée et expire automatiquement.",
+    "A calm, connected clinic workspace": "Un espace de travail médical serein et connecté.", "Sign-in access is managed for the shared cabinet.": "L’accès est géré pour le cabinet partagé.",
+    "Checking session…": "Vérification de la session…", "Session status could not be checked.": "Impossible de vérifier la session.", Retry: "Réessayer",
+    "Sign out": "Se déconnecter", "Signing out…": "Déconnexion…", "Could not sign out. Please try again.": "La déconnexion a échoué. Veuillez réessayer.",
   }),
 } satisfies LocaleMessages;

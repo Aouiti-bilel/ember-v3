@@ -77,5 +77,14 @@ export const en = {
     Unknown: "Unknown",
   }, {
     "Ember | Clinic dashboard": "Ember | Clinic dashboard", "A focused view of today's clinic schedule and waiting room.": "A focused view of today's clinic schedule and waiting room.",
+    "Sign in": "Sign in", "Sign in to Ember": "Sign in to Ember", "SHARED CABINET ACCESS": "SHARED CABINET ACCESS",
+    "Use your shared cabinet credentials to continue.": "Use your shared cabinet credentials to continue.", Password: "Password",
+    "Signing in…": "Signing in…", "The email or password is incorrect.": "The email or password is incorrect.",
+    "Too many sign-in attempts. Wait a moment and try again.": "Too many sign-in attempts. Wait a moment and try again.",
+    "Sign-in is temporarily unavailable. Please try again.": "Sign-in is temporarily unavailable. Please try again.",
+    "Your session is validated securely and expires automatically.": "Your session is validated securely and expires automatically.",
+    "A calm, connected clinic workspace": "A calm, connected clinic workspace.", "Sign-in access is managed for the shared cabinet.": "Sign-in access is managed for the shared cabinet.",
+    "Checking session…": "Checking session…", "Session status could not be checked.": "Session status could not be checked.", Retry: "Retry",
+    "Sign out": "Sign out", "Signing out…": "Signing out…", "Could not sign out. Please try again.": "Could not sign out. Please try again.",
   }),
 } satisfies LocaleMessages;

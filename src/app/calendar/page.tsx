@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { formatDateTime } from "@/i18n/config";
 import { getRequestLocale } from "@/i18n/server";
 import { translate } from "@/i18n/messages";
+import { requireAuthenticatedSession } from "@/lib/auth-server";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +35,7 @@ function safeDate(value: string | undefined) {
 }
 
 export default async function CalendarPage({ searchParams }: { searchParams: Promise<{ view?: string; date?: string }> }) {
+  await requireAuthenticatedSession();
   const query = await searchParams;
   const locale = await getRequestLocale();
   const t = (key: string) => translate(locale, key);

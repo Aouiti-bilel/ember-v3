@@ -71,5 +71,14 @@ export const ar = {
     Unknown: "غير معروف",
   }, {
     "Ember | Clinic dashboard": "Ember | لوحة تحكم العيادة", "A focused view of today's clinic schedule and waiting room.": "نظرة مركزة على جدول العيادة وغرفة الانتظار اليوم.",
+    "Sign in": "تسجيل الدخول", "Sign in to Ember": "تسجيل الدخول إلى Ember", "SHARED CABINET ACCESS": "الدخول إلى حساب العيادة المشترك",
+    "Use your shared cabinet credentials to continue.": "استخدم بيانات حساب العيادة المشترك للمتابعة.", Password: "كلمة المرور",
+    "Signing in…": "جارٍ تسجيل الدخول…", "The email or password is incorrect.": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+    "Too many sign-in attempts. Wait a moment and try again.": "محاولات كثيرة. انتظر قليلاً ثم حاول مجدداً.",
+    "Sign-in is temporarily unavailable. Please try again.": "تسجيل الدخول غير متاح مؤقتاً. حاول مجدداً.",
+    "Your session is validated securely and expires automatically.": "يتم التحقق من جلستك بأمان وتنتهي صلاحيتها تلقائياً.",
+    "A calm, connected clinic workspace": "مساحة عمل عيادة هادئة ومترابطة.", "Sign-in access is managed for the shared cabinet.": "تتم إدارة الدخول عبر حساب العيادة المشترك.",
+    "Checking session…": "جارٍ التحقق من الجلسة…", "Session status could not be checked.": "تعذر التحقق من حالة الجلسة.", Retry: "إعادة المحاولة",
+    "Sign out": "تسجيل الخروج", "Signing out…": "جارٍ تسجيل الخروج…", "Could not sign out. Please try again.": "تعذر تسجيل الخروج. حاول مجدداً.",
   }),
 } satisfies LocaleMessages;

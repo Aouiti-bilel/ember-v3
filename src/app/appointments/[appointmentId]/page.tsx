@@ -6,6 +6,7 @@ import { changeAppointmentStatusAction } from "../actions";
 import { formatDateTime, formatNumber } from "@/i18n/config";
 import { getRequestLocale } from "@/i18n/server";
 import { translate } from "@/i18n/messages";
+import { requireAuthenticatedSession } from "@/lib/auth-server";
 
 const labels: Record<AppointmentStatus, string> = {
   SCHEDULED: "Scheduled", CONFIRMED: "Confirmed", WAITING: "Waiting", IN_CONSULTATION: "In consultation",
@@ -21,6 +22,7 @@ const transitions: Record<AppointmentStatus, AppointmentStatus[]> = {
 };
 
 export default async function AppointmentDetailPage({ params, searchParams }: { params: Promise<{ appointmentId: string }>; searchParams: Promise<{ transition?: string }> }) {
+  await requireAuthenticatedSession();
   const [{ appointmentId }, query] = await Promise.all([params, searchParams]);
   const locale = await getRequestLocale();
   const appointment = await prisma.appointment.findUnique({ where: { id: appointmentId }, include: { patient: true } });

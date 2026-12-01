@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { AppointmentSource, AppointmentStatus, AppointmentType } from "@/generated/prisma/enums";
 import { APPOINTMENT_MINUTES, appointmentFitsWorkingHours, appointmentInputSchema, canTransitionAppointment, clinicDayInputSchema, clinicWeekday, localDateTimeToInstant } from "@/lib/appointment-domain";
 import { prisma } from "@/lib/prisma";
+import { requireAuthenticatedSession } from "@/lib/auth-server";
 
 export type AppointmentActionState = {
   error?: string;
@@ -52,6 +53,7 @@ function revalidateAppointmentViews() {
 }
 
 export async function createAppointmentAction(_previous: AppointmentActionState, formData: FormData): Promise<AppointmentActionState> {
+  await requireAuthenticatedSession();
   const values = valuesFrom(formData);
   const parsed = appointmentInputSchema.safeParse(values);
   if (!parsed.success) return { fieldErrors: parsed.error.flatten().fieldErrors as Record<string, string[]>, values };
@@ -82,6 +84,7 @@ export async function createAppointmentAction(_previous: AppointmentActionState,
 }
 
 export async function updateAppointmentAction(appointmentId: string, _previous: AppointmentActionState, formData: FormData): Promise<AppointmentActionState> {
+  await requireAuthenticatedSession();
   const values = valuesFrom(formData);
   const parsed = appointmentInputSchema.safeParse(values);
   if (!parsed.success) return { fieldErrors: parsed.error.flatten().fieldErrors as Record<string, string[]>, values };
@@ -109,6 +112,7 @@ export async function updateAppointmentAction(appointmentId: string, _previous: 
 }
 
 export async function changeAppointmentStatusAction(appointmentId: string, formData: FormData) {
+  await requireAuthenticatedSession();
   const requestedStatus = String(formData.get("status")) as AppointmentStatus;
   const current = await prisma.appointment.findUniqueOrThrow({ where: { id: appointmentId }, select: { status: true, source: true, type: true, arrivedAt: true } });
   if (!Object.values(AppointmentStatus).includes(requestedStatus) || !canTransitionAppointment(current.status, requestedStatus)) redirect(`/appointments/${appointmentId}?transition=invalid`);
@@ -124,6 +128,7 @@ export async function changeAppointmentStatusAction(appointmentId: string, formD
 }
 
 export async function saveClinicDayAction(weekday: number, _previous: ClinicDayActionState, formData: FormData): Promise<ClinicDayActionState> {
+  await requireAuthenticatedSession();
   const isOpen = formData.get("isOpen") === "on";
   const values = {
     isOpen,

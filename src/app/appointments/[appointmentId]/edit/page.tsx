@@ -7,8 +7,10 @@ import { AppointmentForm } from "../../appointment-form";
 import { updateAppointmentAction } from "../../actions";
 import { getRequestLocale } from "@/i18n/server";
 import { translate } from "@/i18n/messages";
+import { requireAuthenticatedSession } from "@/lib/auth-server";
 
 export default async function EditAppointmentPage({ params }: { params: Promise<{ appointmentId: string }> }) {
+  await requireAuthenticatedSession();
   const { appointmentId } = await params;
   const locale = await getRequestLocale();
   const t = (text: string) => translate(locale, text);

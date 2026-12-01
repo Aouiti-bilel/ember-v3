@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { canArchivePatient, findDuplicateCandidates, normalizePatientInput, patientInputSchema } from "@/lib/patient-domain";
+import { requireAuthenticatedSession } from "@/lib/auth-server";
 
 export type PatientActionState = {
   error?: string;
@@ -37,6 +38,7 @@ function duplicateWhere(patient: ReturnType<typeof normalizePatientInput>) {
 }
 
 export async function createPatientAction(_previous: PatientActionState, formData: FormData): Promise<PatientActionState> {
+  await requireAuthenticatedSession();
   const parsed = parseForm(formData);
   if (!parsed.success) return { fieldErrors: parsed.error.flatten().fieldErrors as Record<string, string[]>, values: formValues(formData) };
   let patient;
@@ -54,6 +56,7 @@ export async function createPatientAction(_previous: PatientActionState, formDat
 }
 
 export async function updatePatientAction(patientId: string, _previous: PatientActionState, formData: FormData): Promise<PatientActionState> {
+  await requireAuthenticatedSession();
   const parsed = parseForm(formData);
   if (!parsed.success) return { fieldErrors: parsed.error.flatten().fieldErrors as Record<string, string[]>, values: formValues(formData) };
   let patient;
@@ -72,6 +75,7 @@ export async function updatePatientAction(patientId: string, _previous: PatientA
 }
 
 export async function archivePatientAction(patientId: string) {
+  await requireAuthenticatedSession();
   const patient = await prisma.patient.findUniqueOrThrow({ where: { id: patientId }, select: { archivedAt: true, appointments: { select: { status: true } } } });
   if (patient.archivedAt) return;
   if (!canArchivePatient(patient.appointments.map(({ status }) => status))) redirect(`/patients/${patientId}?archive=blocked`);

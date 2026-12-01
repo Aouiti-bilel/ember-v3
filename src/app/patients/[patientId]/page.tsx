@@ -5,8 +5,10 @@ import { prisma } from "@/lib/prisma";
 import { formatDateOfBirth, formatDateTime, formatNumber } from "@/i18n/config";
 import { getRequestLocale } from "@/i18n/server";
 import { translate, translateEnum } from "@/i18n/messages";
+import { requireAuthenticatedSession } from "@/lib/auth-server";
 
 export default async function PatientDetailPage({ params, searchParams }: { params: Promise<{ patientId: string }>; searchParams: Promise<{ archive?: string; archived?: string }> }) {
+  await requireAuthenticatedSession();
   const [{ patientId }, query] = await Promise.all([params, searchParams]);
   const locale = await getRequestLocale();
   const t = (text: string) => translate(locale, text);

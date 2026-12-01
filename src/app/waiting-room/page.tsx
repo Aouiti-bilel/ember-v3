@@ -6,6 +6,7 @@ import { WalkInForm } from "./walk-in-form";
 import { formatDateTime, formatNumber } from "@/i18n/config";
 import { getRequestLocale } from "@/i18n/server";
 import { translate, translateEnum } from "@/i18n/messages";
+import { requireAuthenticatedSession } from "@/lib/auth-server";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,7 @@ const statusNames: Record<AppointmentStatus, string> = {
 };
 
 export default async function WaitingRoomPage({ searchParams }: { searchParams: Promise<{ created?: string }> }) {
+  await requireAuthenticatedSession();
   const query = await searchParams;
   const locale = await getRequestLocale();
   const t = (key: string) => translate(locale, key);

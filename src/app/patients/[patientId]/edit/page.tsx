@@ -5,8 +5,10 @@ import { updatePatientAction } from "../../actions";
 import { PatientForm } from "../../patient-form";
 import { getRequestLocale } from "@/i18n/server";
 import { translate } from "@/i18n/messages";
+import { requireAuthenticatedSession } from "@/lib/auth-server";
 
 export default async function EditPatientPage({ params }: { params: Promise<{ patientId: string }> }) {
+  await requireAuthenticatedSession();
   const { patientId } = await params;
   const locale = await getRequestLocale();
   const t = (text: string) => translate(locale, text);

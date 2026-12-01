@@ -4,10 +4,12 @@ import { createAppointmentAction } from "../actions";
 import { prisma } from "@/lib/prisma";
 import { getRequestLocale } from "@/i18n/server";
 import { translate } from "@/i18n/messages";
+import { requireAuthenticatedSession } from "@/lib/auth-server";
 
 export const dynamic = "force-dynamic";
 
 export default async function NewAppointmentPage() {
+  await requireAuthenticatedSession();
   const locale = await getRequestLocale();
   const t = (text: string) => translate(locale, text);
   const [patients, openDays] = await Promise.all([

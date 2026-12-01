@@ -3,10 +3,12 @@ import { prisma } from "@/lib/prisma";
 import { getRequestLocale } from "@/i18n/server";
 import { translate } from "@/i18n/messages";
 import { formatNumber } from "@/i18n/config";
+import { requireAuthenticatedSession } from "@/lib/auth-server";
 
 export const dynamic = "force-dynamic";
 
 export default async function PatientsPage() {
+  await requireAuthenticatedSession();
   const locale = await getRequestLocale();
   const t = (text: string) => translate(locale, text);
   const patients = await prisma.patient.findMany({ orderBy: [{ archivedAt: "asc" }, { fullName: "asc" }], include: { _count: { select: { appointments: true } } } });

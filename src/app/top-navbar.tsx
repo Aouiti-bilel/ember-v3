@@ -1,6 +1,7 @@
 import type { RefObject } from "react";
 import Link from "next/link";
 import { Icon } from "./dashboard-icon";
+import { AuthSessionControl } from "./auth-session-control";
 import { useLocale } from "@/i18n/locale-provider";
 import { translate } from "@/i18n/messages";
 
@@ -38,6 +39,7 @@ export function TopNavbar({ currentPage, clinicSettingsActive, onOpenMenu, menuB
           <span className="topbar-cabinet-indicator" aria-hidden="true" />
           <span>{translate(locale, "Shared cabinet")}</span>
         </span>
+        <AuthSessionControl />
       </div>
     </header>
   );

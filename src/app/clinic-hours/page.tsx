@@ -3,10 +3,12 @@ import { prisma } from "@/lib/prisma";
 import { ClinicDayForms } from "./clinic-day-form";
 import { getRequestLocale } from "@/i18n/server";
 import { translate } from "@/i18n/messages";
+import { requireAuthenticatedSession } from "@/lib/auth-server";
 
 export const dynamic = "force-dynamic";
 
 export default async function ClinicHoursPage() {
+  await requireAuthenticatedSession();
   const locale = await getRequestLocale();
   const t = (text: string) => translate(locale, text);
   const days = await prisma.clinicDaySchedule.findMany({ orderBy: { weekday: "asc" } });
