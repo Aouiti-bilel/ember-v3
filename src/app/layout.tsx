@@ -6,8 +6,6 @@ import { CUSTOMIZER_BOOTSTRAP_SCRIPT } from "./customizer-settings";
 import { getTextDirection } from "@/i18n/config";
 import { getRequestLocale } from "@/i18n/server";
 import { translate } from "@/i18n/messages";
-import { headers } from "next/headers";
-import { requireAuthenticatedSession } from "@/lib/auth-server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
@@ -19,8 +17,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const locale = await getRequestLocale();
-  const requestPath = (await headers()).get("x-ember-auth-path");
-  if (requestPath !== "/sign-in") await requireAuthenticatedSession();
 
   return (
     <html lang={locale} dir={getTextDirection(locale)} data-scroll-behavior="smooth" suppressHydrationWarning>

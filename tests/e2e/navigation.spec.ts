@@ -68,7 +68,7 @@ test("mobile navigation drawer supports keyboard, focus return, scroll lock, and
   await expect(page.locator(".app-topbar")).toHaveCSS("height", "56px");
   await expect(page.getByRole("link", { name: "Clinic settings" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Open Customizer" })).toBeEnabled();
-  await expect(page.getByText("Shared cabinet")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
   await page.keyboard.press("Tab");

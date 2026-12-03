@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+prisma/*.credentials.json
+.next-demo
+.next-e2e-*
+debug.log
+test-results
+playwright-report

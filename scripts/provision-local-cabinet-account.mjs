@@ -1,12 +1,10 @@
 import "dotenv/config";
-import { existsSync, lstatSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createJiti } from "jiti";
 import { readProvisionInput } from "./provision-input.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const expectedDatabaseUrl = "file:./prisma/ember-v3.db";
 const deploymentMarkers = [
   "CI", "VERCEL", "VERCEL_ENV", "AWS_LAMBDA_FUNCTION_NAME", "AWS_EXECUTION_ENV",
   "FLY_APP_NAME", "RAILWAY_ENVIRONMENT", "RENDER", "HEROKU_APP_NAME", "NETLIFY",
@@ -61,12 +59,14 @@ function guardLocalEnvironment() {
       throw new Error(`Refusing to run in an environment marked ${marker}.`);
     }
   }
-  if (process.env.DATABASE_URL !== expectedDatabaseUrl) throw new Error(`DATABASE_URL must be exactly ${expectedDatabaseUrl}.`);
-
-  const databasePath = path.join(repoRoot, "prisma", "ember-v3.db");
-  if (!existsSync(databasePath) || !lstatSync(databasePath).isFile()) throw new Error("The canonical development database must already exist as a regular file.");
-  const resolvedDatabase = realpathSync(databasePath);
-  if (!resolvedDatabase.startsWith(`${repoRoot}${path.sep}`)) throw new Error("The canonical database resolves outside the repository.");
+  let databaseUrl;
+  try { databaseUrl = new URL(process.env.DATABASE_URL ?? ""); } catch { throw new Error("DATABASE_URL must identify the local PostgreSQL development database."); }
+  if (!["postgres:", "postgresql:"].includes(databaseUrl.protocol)
+    || !["localhost", "127.0.0.1", "::1"].includes(databaseUrl.hostname)
+    || databaseUrl.pathname !== "/ember_v3_dev") {
+    throw new Error("Refusing to provision outside the local ember_v3_dev PostgreSQL database.");
+  }
+  return authUrl.origin;
 }
 
 function getJiti() {
@@ -87,7 +87,7 @@ function cookieHeader(response) {
 
 async function main() {
   currentOperation = "local environment checks";
-  guardLocalEnvironment();
+  const trustedLocalOrigin = guardLocalEnvironment();
   currentOperation = "reading secure stdin input";
   const { email, password } = await readProvisionInput(process.stdin, (value) => sensitiveValues.add(value));
   sensitiveValues.add(email);
@@ -136,6 +136,7 @@ async function main() {
     console.log(`Found the existing synthetic cabinet account without changing its password: ${email}`);
   }
 
+  const preexistingSessionCount = await prisma.session.count();
   currentOperation = "sign-in verification";
   const signIn = await auth.handler(new Request(`${process.env.BETTER_AUTH_URL}/api/auth/sign-in/email`, {
     method: "POST",
@@ -163,7 +164,10 @@ async function main() {
   if (!storedSession || storedSession.expiresAt.getTime() <= Date.now()) throw new Error("The verification session was not persisted with a future expiry.");
 
   currentOperation = "verification-session revocation";
-  const signOut = await auth.handler(new Request(`${process.env.BETTER_AUTH_URL}/api/auth/sign-out`, { method: "POST", headers: { cookie } }));
+  const signOut = await auth.handler(new Request(`${process.env.BETTER_AUTH_URL}/api/auth/sign-out`, {
+    method: "POST",
+    headers: { cookie, origin: trustedLocalOrigin },
+  }));
   const sessionAfterSignOut = await prisma.session.findUnique({ where: { id: active.session.id } });
   if (!signOut.ok || sessionAfterSignOut) {
     const internalError = betterAuthErrors.map((entry) => `${entry.level}: ${entry.message}${entry.details ? ` — ${entry.details}` : ""}`).join(" | ");
@@ -179,9 +183,11 @@ async function main() {
     prisma.account.count(),
     prisma.session.count(),
   ]);
-  if (finalUserCount !== 1 || finalAccountCount !== 1 || finalSessionCount !== 0) throw new Error("Final auth table counts did not match the expected single-account state.");
+  if (finalUserCount !== 1 || finalAccountCount !== 1 || finalSessionCount !== preexistingSessionCount) {
+    throw new Error("Final auth table counts did not preserve the single-account state and pre-existing sessions.");
+  }
   console.log("Sign-in succeeded; the persisted session was validated and revoked.");
-  console.log("Database safety check: 1 user, 1 credential account, 0 sessions; no clinic models were queried or changed.");
+  console.log(`Database safety check: 1 user, 1 credential account, ${finalSessionCount} pre-existing session(s) preserved; no clinic models were queried or changed.`);
   await prisma.$disconnect();
 }
 

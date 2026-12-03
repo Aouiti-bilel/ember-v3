@@ -1,11 +1,12 @@
 node_modules/
 .next/
+.next-demo/
+.next-e2e-*/
 .env
 .env.*
 !.env.example
 src/generated/prisma/
-prisma/*.db
-prisma/*.db-journal
+prisma/ember-v3-demo.credentials.json
 prisma/ember-e2e-*.log
 test-results/
 playwright-report/

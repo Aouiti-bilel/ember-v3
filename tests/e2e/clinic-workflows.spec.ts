@@ -107,7 +107,7 @@ test("patient, scheduled appointment, emergency arrival, queue priority, and ter
   await page.getByRole("link", { name: `${unique} Emergency` }).click();
   await page.getByRole("button", { name: "In consultation" }).click();
   await page.getByRole("button", { name: "Left before consultation" }).click();
-  await expect(page.getByText("Left before consultation", { exact: true })).toBeVisible();
+  await expect(page.locator(".patient-status")).toHaveText("Left before consultation");
 
   console.log("[e2e step] archive terminal patient and verify preserved history");
   await page.goto("/patients");

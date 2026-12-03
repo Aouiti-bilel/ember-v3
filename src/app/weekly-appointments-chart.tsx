@@ -1,4 +1,4 @@
-import { weeklyAppointments } from "@/lib/dashboard-data";
+import type { DashboardData } from "@/lib/dashboard-data";
 import { getRequestLocale } from "@/i18n/server";
 import { translate } from "@/i18n/messages";
 import { formatNumber } from "@/i18n/config";
@@ -7,15 +7,14 @@ const chartWidth = 620;
 const chartHeight = 220;
 const plotTop = 14;
 const plotBottom = 177;
-const maxValue = 15;
-const weeklyTotal = weeklyAppointments.reduce((sum, item) => sum + item.count, 0);
-
-export async function WeeklyAppointmentsChart() {
+export async function WeeklyAppointmentsChart({ appointments }: { appointments: DashboardData["weeklyAppointments"] }) {
   const locale = await getRequestLocale();
   const t = (text: string) => translate(locale, text);
   const barWidth = 38;
   const gap = 43;
   const startX = 32;
+  const weeklyTotal = appointments.reduce((sum, item) => sum + item.count, 0);
+  const maxValue = Math.max(5, Math.ceil(Math.max(...appointments.map((item) => item.count), 0) / 5) * 5);
 
   return (
     <section className="panel chart-panel" aria-labelledby="weekly-title">
@@ -30,12 +29,12 @@ export async function WeeklyAppointmentsChart() {
       <figure className="chart-figure">
         <svg className="weekly-chart" viewBox={`0 0 ${chartWidth} ${chartHeight}`} role="img" aria-labelledby="weekly-chart-title weekly-chart-description">
           <title id="weekly-chart-title">{t("Appointments over the last seven days")}</title>
-          <desc id="weekly-chart-description">{weeklyAppointments.map((item) => `${t(item.day)} ${formatNumber(locale, item.count)}`).join(", ")}.</desc>
+          <desc id="weekly-chart-description">{appointments.map((item) => `${t(item.day)} ${formatNumber(locale, item.count)}`).join(", ")}.</desc>
           {[0, 5, 10, 15].map((value) => {
             const y = plotBottom - (value / maxValue) * (plotBottom - plotTop);
             return <g key={value}><line className="chart-gridline" x1="26" x2="604" y1={y} y2={y} /><text className="chart-axis-label" x="2" y={y + 4}>{formatNumber(locale, value)}</text></g>;
           })}
-          {weeklyAppointments.map((item, index) => {
+          {appointments.map((item, index) => {
             const x = startX + index * (barWidth + gap);
             const barHeight = (item.count / maxValue) * (plotBottom - plotTop);
             const y = plotBottom - barHeight;

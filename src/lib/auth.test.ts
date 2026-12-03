@@ -1,20 +1,16 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { hashPassword } from "better-auth/crypto";
-import { rmSync } from "node:fs";
-import path from "node:path";
 import { randomUUID } from "node:crypto";
 
 type AuthInstance = ReturnType<typeof import("./auth").getAuth>;
 type PrismaInstance = typeof import("./prisma").prisma;
 
 const originalEnvironment = {
-  DATABASE_URL: process.env.DATABASE_URL,
   BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
   BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
 };
-const databaseFileName = `.auth-lifecycle-${process.pid}-${randomUUID()}.db`;
-const databaseFile = path.join(process.cwd(), "prisma", databaseFileName);
-const testEmail = "shared-cabinet@example.test";
+const testId = `auth-test-${randomUUID()}`;
+const testEmail = `${testId}@example.test`;
 const testPassword = "Correct-Horse-Clinic-27!";
 let auth: AuthInstance;
 let prisma: PrismaInstance;
@@ -57,7 +53,9 @@ async function getValidatedSession(cookie: string) {
 }
 
 beforeAll(async () => {
-  process.env.DATABASE_URL = `file:./prisma/${databaseFileName}`;
+  if (!process.env.DATABASE_URL?.startsWith("postgres://") && !process.env.DATABASE_URL?.startsWith("postgresql://")) {
+    throw new Error("Auth lifecycle tests require the isolated PostgreSQL test database.");
+  }
   process.env.BETTER_AUTH_SECRET = "phase5-m3-auth-tests-secret-with-over-32-characters";
   process.env.BETTER_AUTH_URL = "http://localhost:3000";
 
@@ -65,28 +63,20 @@ beforeAll(async () => {
   const prismaModule = await import("./prisma");
   routeHandlers = await import("../app/api/auth/[...all]/route");
   prisma = prismaModule.prisma;
-
-  await prisma.$executeRawUnsafe(`CREATE TABLE "User" ("id" TEXT NOT NULL PRIMARY KEY, "name" TEXT NOT NULL, "email" TEXT NOT NULL, "emailVerified" BOOLEAN NOT NULL DEFAULT false, "image" TEXT, "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" DATETIME NOT NULL)`);
-  await prisma.$executeRawUnsafe(`CREATE TABLE "Session" ("id" TEXT NOT NULL PRIMARY KEY, "expiresAt" DATETIME NOT NULL, "token" TEXT NOT NULL, "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" DATETIME NOT NULL, "ipAddress" TEXT, "userAgent" TEXT, "userId" TEXT NOT NULL, CONSTRAINT "Session_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User" ("id") ON DELETE CASCADE ON UPDATE CASCADE)`);
-  await prisma.$executeRawUnsafe(`CREATE TABLE "Account" ("id" TEXT NOT NULL PRIMARY KEY, "accountId" TEXT NOT NULL, "providerId" TEXT NOT NULL, "userId" TEXT NOT NULL, "accessToken" TEXT, "refreshToken" TEXT, "idToken" TEXT, "accessTokenExpiresAt" DATETIME, "refreshTokenExpiresAt" DATETIME, "scope" TEXT, "password" TEXT, "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" DATETIME NOT NULL, CONSTRAINT "Account_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User" ("id") ON DELETE CASCADE ON UPDATE CASCADE)`);
-  await prisma.$executeRawUnsafe(`CREATE TABLE "Verification" ("id" TEXT NOT NULL PRIMARY KEY, "identifier" TEXT NOT NULL, "value" TEXT NOT NULL, "expiresAt" DATETIME NOT NULL, "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, "updatedAt" DATETIME NOT NULL)`);
-  await prisma.$executeRawUnsafe(`CREATE UNIQUE INDEX "User_email_key" ON "User"("email")`);
-  await prisma.$executeRawUnsafe(`CREATE UNIQUE INDEX "Session_token_key" ON "Session"("token")`);
-  await prisma.$executeRawUnsafe(`CREATE INDEX "Session_userId_idx" ON "Session"("userId")`);
-  await prisma.$executeRawUnsafe(`CREATE INDEX "Account_userId_idx" ON "Account"("userId")`);
-  await prisma.$executeRawUnsafe(`CREATE INDEX "Verification_identifier_idx" ON "Verification"("identifier")`);
-
+  await prisma.user.create({
+    data: {
+      id: testId,
+      name: "Shared Cabinet Test",
+      email: testEmail,
+      emailVerified: true,
+      accounts: { create: { id: `${testId}-account`, accountId: testId, providerId: "credential", password: await hashPassword(testPassword) } },
+    },
+  });
   auth = authModule.getAuth();
-  const context = await auth.$context;
-  const user = await context.internalAdapter.createUser({ name: "Shared Cabinet Test", email: testEmail, emailVerified: true }, { method: "admin" });
-  await context.internalAdapter.createAccount({ accountId: user.id, providerId: "credential", userId: user.id, password: await hashPassword(testPassword) });
 });
 
 afterAll(async () => {
-  if (prisma) await prisma.$disconnect();
-  for (const suffix of ["", "-journal", "-wal", "-shm"]) {
-    rmSync(`${databaseFile}${suffix}`, { force: true });
-  }
+  if (prisma) await prisma.user.deleteMany({ where: { id: testId } });
   for (const [key, value] of Object.entries(originalEnvironment)) {
     if (value === undefined) delete process.env[key];
     else process.env[key] = value;
@@ -106,7 +96,7 @@ describe("Better Auth configuration and session lifecycle", () => {
 
   it("keeps one shared account configuration, disables registration, and stores expiring sessions", () => {
     expect(auth.options.emailAndPassword).toMatchObject({ enabled: true, disableSignUp: true, minPasswordLength: 12, maxPasswordLength: 128 });
-    expect(auth.options.session).toMatchObject({ expiresIn: 60 * 60 * 12, updateAge: 60 * 60 * 2, storeSessionInDatabase: true });
+    expect(auth.options.session).toMatchObject({ expiresIn: 60 * 60 * 12, updateAge: 60 * 60 * 2, storeSessionInDatabase: true, cookieCache: { enabled: false } });
     expect(auth.options.advanced?.useSecureCookies).toBe(false);
   });
 
@@ -117,7 +107,8 @@ describe("Better Auth configuration and session lifecycle", () => {
       body: JSON.stringify({ name: "Not Allowed", email: "new@example.test", password: testPassword }),
     });
     expect(registration.status).toBeGreaterThanOrEqual(400);
-    expect(await prisma.user.count()).toBe(1);
+    expect(await prisma.user.findUnique({ where: { id: testId } })).not.toBeNull();
+    expect(await prisma.user.findUnique({ where: { email: "new@example.test" } })).toBeNull();
 
     const invalid = await signIn("Wrong-Password-Clinic-27!");
     expect(invalid.response.status).toBeGreaterThanOrEqual(400);

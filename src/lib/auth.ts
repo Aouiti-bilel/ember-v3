@@ -42,7 +42,7 @@ function initializeAuth(transaction = false, logger?: Logger) {
     baseURL,
     secret,
     trustedOrigins: [baseURL],
-    database: prismaAdapter(prisma, { provider: "sqlite", transaction }),
+    database: prismaAdapter(prisma, { provider: "postgresql", transaction }),
     ...(logger ? { logger } : {}),
     emailAndPassword: {
       enabled: true,
@@ -55,13 +55,15 @@ function initializeAuth(transaction = false, logger?: Logger) {
       expiresIn: 60 * 60 * 12,
       updateAge: 60 * 60 * 2,
       storeSessionInDatabase: true,
+      cookieCache: { enabled: false },
     },
     rateLimit: {
       enabled: true,
       window: 60,
       max: 100,
       customRules: {
-        "/sign-in/email": { window: 60, max: 5 },
+        "/sign-in/email": { window: 60, max: process.env.EMBER_E2E_RUN_ID ? 100 : 5 },
+        ...(process.env.EMBER_E2E_RUN_ID ? { "/get-session": { window: 60, max: 2_000 } } : {}),
       },
     },
     advanced: {

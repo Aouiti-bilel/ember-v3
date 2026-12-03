@@ -1,5 +1,4 @@
 import "dotenv/config";
-import { existsSync, lstatSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createJiti } from "jiti";
@@ -7,7 +6,6 @@ import { makeSignature } from "better-auth/crypto";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const targetEmail = "cabinet.local@example.test";
-const expectedDatabaseUrl = "file:./prisma/ember-v3.db";
 const sensitiveValues = new Set([targetEmail]);
 const betterAuthErrors = [];
 const deploymentMarkers = ["CI", "VERCEL", "VERCEL_ENV", "AWS_LAMBDA_FUNCTION_NAME", "AWS_EXECUTION_ENV", "FLY_APP_NAME", "RAILWAY_ENVIRONMENT", "RENDER", "HEROKU_APP_NAME", "NETLIFY"];
@@ -32,7 +30,11 @@ function checkLocalEnvironment() {
   if (process.cwd() !== repoRoot || process.env.NODE_ENV !== "development" || process.env.EMBER_LOCAL_PROVISIONING !== "1") {
     throw new Error("Refusing to run outside the guarded local development environment.");
   }
-  if (process.env.DATABASE_URL !== expectedDatabaseUrl) throw new Error("Refusing to run against a non-canonical database URL.");
+  let databaseUrl;
+  try { databaseUrl = new URL(process.env.DATABASE_URL ?? ""); } catch { throw new Error("Refusing to run without a local PostgreSQL database URL."); }
+  if (!["postgres:", "postgresql:"].includes(databaseUrl.protocol)
+    || !["localhost", "127.0.0.1", "::1"].includes(databaseUrl.hostname)
+    || databaseUrl.pathname !== "/ember_v3_dev") throw new Error("Refusing to run outside local ember_v3_dev PostgreSQL.");
   let authUrl;
   try { authUrl = new URL(process.env.BETTER_AUTH_URL); } catch { throw new Error("BETTER_AUTH_URL must be a loopback origin."); }
   if (
@@ -45,10 +47,6 @@ function checkLocalEnvironment() {
   }
   if (deploymentMarkers.some((key) => process.env[key] && !["0", "false", "no"].includes(process.env[key].toLowerCase()))) {
     throw new Error("Refusing to run in a CI or deployment environment.");
-  }
-  const dbPath = path.join(repoRoot, "prisma", "ember-v3.db");
-  if (!existsSync(dbPath) || !lstatSync(dbPath).isFile() || !realpathSync(dbPath).startsWith(`${repoRoot}${path.sep}`)) {
-    throw new Error("The existing canonical local database is unavailable or resolves outside the repository.");
   }
   return authUrl.origin;
 }

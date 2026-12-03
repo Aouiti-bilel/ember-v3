@@ -6,33 +6,30 @@ import { VisitOverviewChart } from "./visit-overview-chart";
 import { WeeklyAppointmentsChart } from "./weekly-appointments-chart";
 import { getRequestLocale } from "@/i18n/server";
 import { translate } from "@/i18n/messages";
+import { getDashboardData } from "@/lib/dashboard-data";
 
 /** The approved Focus dashboard composition; its data and clinic links remain reusable. */
 export async function FocusDashboard() {
   const locale = await getRequestLocale();
   const t = (text: string) => translate(locale, text);
+  const data = await getDashboardData();
   return (
     <main className="dashboard-shell">
-      <div className="dashboard-meta"><span className="sample-pill"><span /> {t("SAMPLE DATA")}</span></div>
+      <div className="dashboard-meta" />
       <DashboardHero />
-      <DashboardMetrics />
+      <DashboardMetrics metrics={data.dashboardMetrics} />
       <div className="charts-grid">
-        <WeeklyAppointmentsChart />
-        <VisitOverviewChart />
+        <WeeklyAppointmentsChart appointments={data.weeklyAppointments} />
+        <VisitOverviewChart visits={data.visitOverview} />
       </div>
       <div className="content-grid">
-        <TodayAppointments />
+        <TodayAppointments appointments={data.todayAppointments} />
         <aside className="side-column" aria-label={t("Consultation and waiting room summary")}>
-          <NextConsultationCard />
+          <NextConsultationCard appointment={data.nextConsultation} />
           <QuickActions />
-          <WaitingRoomSummary />
+          <WaitingRoomSummary patients={data.waitingPatients} />
         </aside>
       </div>
-      <footer className="dashboard-footer"><IconDot /> {t("Dashboard preview with illustrative clinic data")}</footer>
     </main>
   );
-}
-
-function IconDot() {
-  return <span className="footer-heart" aria-hidden="true">✳</span>;
 }

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("major application routes render with each supported locale", async ({ page, context }) => {
+test("major application routes render with each supported locale", async ({ page, context, baseURL }) => {
   const routes = [
     ["/", { en: "Dashboard", fr: "Tableau de bord", ar: "لوحة التحكم" }],
     ["/calendar", { en: "Calendar", fr: "Calendrier", ar: "التقويم" }],
@@ -16,8 +16,7 @@ test("major application routes render with each supported locale", async ({ page
     ar: "Ember | لوحة تحكم العيادة",
   };
   for (const locale of ["en", "fr", "ar"] as const) {
-    await context.clearCookies();
-    await context.addCookies([{ name: "ember-v3-locale", value: locale, url: "http://127.0.0.1:3000" }]);
+    await context.addCookies([{ name: "ember-v3-locale", value: locale, url: baseURL! }]);
     for (const [route, contextLabel] of routes) {
       await page.goto(route);
       await expect(page.locator("html")).toHaveAttribute("lang", locale);
@@ -31,9 +30,9 @@ test("major application routes render with each supported locale", async ({ page
     await expect(page.getByLabel(locale === "fr" ? "Date et heure du rendez-vous" : locale === "ar" ? "تاريخ الموعد ووقته" : "Appointment date and time")).toBeVisible();
   }
 
+  await context.addCookies([{ name: "ember-v3-locale", value: "en", url: baseURL! }]);
   const patientName = "Élodie D’Ávila Test";
   const appointmentNote = "Follow-up note: preserve this text.";
-  await context.clearCookies();
   await page.goto("/patients/new");
   await page.getByLabel("Full name").fill(patientName);
   await page.getByLabel("Phone").fill("+216 22 345 678");
@@ -71,7 +70,6 @@ test("major application routes render with each supported locale", async ({ page
     ar: { patient: "ملف المريض", patientEdit: "تعديل بيانات المريض", appointment: "الموعد", appointmentEdit: "تعديل الموعد", status: "مجدول" },
   } as const;
   for (const locale of ["en", "fr", "ar"] as const) {
-    await context.clearCookies();
     await context.addCookies([{ name: "ember-v3-locale", value: locale, url: origin }]);
     await page.goto(patientPath);
     await expect(page.locator(".app-page-context")).toHaveText(localizedContexts[locale].patient);
@@ -96,7 +94,6 @@ test("major application routes render with each supported locale", async ({ page
 });
 
 test("language preference updates document metadata and persists in a browser cookie", async ({ page, context }) => {
-  await context.clearCookies();
   await page.goto("/");
 
   const root = page.locator("html");

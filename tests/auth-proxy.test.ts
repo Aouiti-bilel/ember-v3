@@ -31,13 +31,12 @@ describe("application authentication proxy", () => {
     expect(response.headers.get("x-middleware-next")).toBe("1");
   });
 
-  it.each(privateRoutes)("forwards %s with a session cookie to server-side validation", (route) => {
+  it.each(privateRoutes)("allows %s with a session cookie through to server-side validation", (route) => {
     const request = new NextRequest(`http://localhost:3000${route}`, {
       headers: { cookie: "better-auth.session_token=untrusted-placeholder" },
     });
     const response = proxy(request);
     expect(response.headers.get("x-middleware-next")).toBe("1");
-    expect(response.headers.get("x-middleware-request-x-ember-auth-path")).toBe(route);
   });
 
   it("leaves Better Auth endpoints available for sign-in and sign-out", () => {

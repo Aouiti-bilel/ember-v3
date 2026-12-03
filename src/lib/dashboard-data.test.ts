@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AppointmentStatus } from "@/generated/prisma/enums";
-import { calculateDashboardKpis } from "./dashboard-data";
+import { calculateDashboardKpis } from "./dashboard-kpis";
 
 describe("dashboard KPI definitions", () => {
   it("counts today's appointments, completed, remaining, and current waiting patients", () => {

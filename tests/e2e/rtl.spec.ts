@@ -4,7 +4,6 @@ const directions = { en: "ltr", fr: "ltr", ar: "rtl" } as const;
 const locales = ["en", "fr", "ar"] as const;
 
 async function setTestLocale(page: import("@playwright/test").Page, locale: keyof typeof directions) {
-  await page.context().clearCookies();
   await page.context().addCookies([{ name: "ember-v3-locale", value: locale, domain: "127.0.0.1", path: "/" }]);
 }
 

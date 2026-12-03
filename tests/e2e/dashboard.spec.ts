@@ -1,19 +1,59 @@
 import { expect, test } from "@playwright/test";
+import { localDateTimeToInstant } from "@/lib/appointment-domain";
+import { queryTestDatabase } from "./database";
+
+function shiftDateKey(dateKey: string, days: number) {
+  const [year, month, day] = dateKey.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day + days, 12));
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
+}
+
+async function expectedDashboardCounts() {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Tunis", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  const today = `${values.year}-${values.month}-${values.day}`;
+  const todayStart = localDateTimeToInstant(`${today}T00:00`);
+  const tomorrowStart = localDateTimeToInstant(`${shiftDateKey(today, 1)}T00:00`);
+  const weekStart = localDateTimeToInstant(`${shiftDateKey(today, -6)}T00:00`);
+  const monthStart = localDateTimeToInstant(`${today.slice(0, 7)}-01T00:00`);
+  const [todayRows, waiting, weekly, completedThisMonth] = await Promise.all([
+    queryTestDatabase<{ status: string }>('SELECT "status" FROM "Appointment" WHERE "date" >= $1 AND "date" < $2', [todayStart, tomorrowStart]),
+    queryTestDatabase<{ count: number }>('SELECT COUNT(*)::int AS count FROM "Appointment" WHERE "status" = $1', ["WAITING"]),
+    queryTestDatabase<{ count: number }>('SELECT COUNT(*)::int AS count FROM "Appointment" WHERE "date" >= $1 AND "date" < $2', [weekStart, tomorrowStart]),
+    queryTestDatabase<{ count: number }>('SELECT COUNT(*)::int AS count FROM "Appointment" WHERE "date" >= $1 AND "date" < $2 AND "status" = $3', [monthStart, tomorrowStart, "COMPLETED"]),
+  ]);
+  return {
+    today: todayRows.rows.length,
+    completed: todayRows.rows.filter(({ status }) => status === "COMPLETED").length,
+    remaining: todayRows.rows.filter(({ status }) => !["COMPLETED", "CANCELLED", "NO_SHOW", "LEFT"].includes(status)).length,
+    waiting: waiting.rows[0].count,
+    weekly: weekly.rows[0].count,
+    completedThisMonth: completedThisMonth.rows[0].count,
+  };
+}
 
 test("root route keeps Focus as the sole dashboard composition with exactly four approved KPIs", async ({ page }) => {
+  const expected = await expectedDashboardCounts();
   await page.goto("/");
 
   await expect(page.getByRole("heading", { name: "Good morning, Doctor." })).toBeVisible();
   const summary = page.getByRole("region", { name: "Today's clinic summary" });
   await expect(summary.getByRole("article")).toHaveCount(4);
+  await expect(summary.locator(".metric-value")).toHaveText([expected.today, expected.completed, expected.remaining, expected.waiting].map(String));
   for (const label of ["Today's Appointments", "Completed", "Remaining", "Waiting Patients"]) {
     await expect(summary.getByRole("heading", { name: label, exact: true })).toBeVisible();
   }
   await expect(page.getByRole("region", { name: "Weekly appointments" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Visit overview" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Today's appointments" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Today's appointments" }).locator(".appointment-total")).toContainText(String(expected.today));
+  await expect(page.getByRole("region", { name: "Today's appointments" }).locator(".appointment-row")).toHaveCount(expected.today);
+  await expect(page.getByRole("region", { name: "Weekly appointments" }).locator(".chart-footnote-total")).toContainText(String(expected.weekly));
+  await expect(page.getByRole("region", { name: "Visit overview" }).locator(".donut-total")).toHaveText(String(expected.completedThisMonth));
   await expect(page.getByRole("region", { name: "Next consultation" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Quick actions" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Waiting room" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Waiting room" }).locator(".waiting-count")).toHaveText(String(expected.waiting));
+  await expect(page.getByRole("region", { name: "Waiting room" }).locator(".waiting-person")).toHaveCount(expected.waiting);
   await expect(page.getByRole("combobox", { name: /dashboard view/i })).toHaveCount(0);
 });
