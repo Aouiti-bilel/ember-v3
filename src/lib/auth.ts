@@ -89,17 +89,3 @@ export function getLocalProvisioningAuth(logger?: Logger): AuthInstance {
   }
   return initializeAuth(true, logger);
 }
-
-/** Temporary, deployment-scoped account provisioning; remove with its route after use. */
-export function getPreviewProvisioningAuth(): AuthInstance {
-  if (
-    process.env.NODE_ENV !== "production" ||
-    process.env.VERCEL !== "1" ||
-    process.env.VERCEL_ENV !== "preview" ||
-    process.env.VERCEL_PROJECT_ID !== "prj_nuMevJ9azbkL9nuNp3hmnaaaWhNo" ||
-    process.env.VERCEL_GIT_COMMIT_REF !== "preview"
-  ) {
-    throw new Error("Preview account provisioning is unavailable in this runtime.");
-  }
-  return initializeAuth(true);
-}
