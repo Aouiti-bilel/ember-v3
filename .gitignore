@@ -11,3 +11,5 @@ prisma/ember-e2e-*.log
 test-results/
 playwright-report/
 *.tsbuildinfo
+.vercel
+.env*

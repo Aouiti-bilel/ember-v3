@@ -89,3 +89,17 @@ export function getLocalProvisioningAuth(logger?: Logger): AuthInstance {
   }
   return initializeAuth(true, logger);
 }
+
+/** Temporary, deployment-identity-guarded Preview credential reset only. */
+export function getPreviewCredentialResetAuth(): AuthInstance {
+  if (
+    process.env.NODE_ENV !== "production" ||
+    process.env.VERCEL !== "1" ||
+    process.env.VERCEL_ENV !== "preview" ||
+    process.env.VERCEL_PROJECT_ID !== "prj_nuMevJ9azbkL9nuNp3hmnaaaWhNo" ||
+    process.env.VERCEL_GIT_COMMIT_REF !== "preview"
+  ) {
+    throw new Error("Preview credential reset is restricted to the verified Preview deployment.");
+  }
+  return initializeAuth(true);
+}
