@@ -84,9 +84,19 @@ export async function POST(request: NextRequest) {
       });
     });
 
-    if (alreadyExists) return NextResponse.json({ status: "already_exists_password_unchanged" }, { status: 409 });
+    if (alreadyExists) {
+      const [userCount, accountCount, sessionCount] = await Promise.all([
+        prisma.user.count(), prisma.account.count(), prisma.session.count(),
+      ]);
+      return NextResponse.json({
+        status: "already_exists_password_unchanged",
+        userCount,
+        accountCount,
+        sessionCount,
+      });
+    }
 
-    const baseURL = new URL(request.url).origin;
+    const baseURL = new URL(process.env.BETTER_AUTH_URL!).origin;
     const signIn = await auth.handler(new Request(`${baseURL}/api/auth/sign-in/email`, {
       method: "POST",
       headers: { "content-type": "application/json" },
