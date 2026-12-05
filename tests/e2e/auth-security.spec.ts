@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { randomUUID } from "node:crypto";
 import { readE2ECredentials } from "./credentials";
 import { queryTestDatabase } from "./database";
 
@@ -38,19 +39,43 @@ test("authenticated sessions can refresh private routes and are redirected away 
   await expect(page).toHaveURL(/\/$/);
 });
 
-test("sign-in errors are generic and public sign-up remains unavailable", async ({ browser, baseURL, request }) => {
+test("sign-in errors remain generic", async ({ browser }) => {
   const context = await browser.newContext({ storageState: { cookies: [], origins: [] } });
   const page = await context.newPage();
   const credentials = readE2ECredentials();
   await signIn(page, "Wrong-E2E-Password-Only-42!");
   await expect(page.locator(".sign-in-error")).toHaveText("The email or password is incorrect.");
   await expect(page.getByText(credentials.email)).toHaveCount(0);
+  await context.close();
+});
 
-  const registration = await request.post(`${baseURL}/api/auth/sign-up/email`, {
-    data: { name: "Synthetic Extra User", email: "extra@example.test", password: "Extra-E2E-Pass-42!" },
+test("public sign-up validates confirmation, creates a session, and handles duplicate email", async ({ browser, baseURL, request }) => {
+  const context = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+  const page = await context.newPage();
+  const email = `signup-${randomUUID()}@example.test`;
+  const password = "E2E-Registration-Password-42!";
+  await page.goto("/sign-up");
+  await page.getByLabel("Full name").fill("Synthetic Registration");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByLabel("Confirm password").fill("Different-E2E-Password-42!");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.locator(".sign-in-error")).toHaveText("Password confirmation does not match.");
+  await expect(page).toHaveURL(/\/sign-up$/);
+
+  await page.getByLabel("Confirm password").fill(password);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  const sessionResponse = await page.request.get(`${baseURL}/api/auth/get-session`);
+  expect(sessionResponse.status()).toBe(200);
+  expect((await sessionResponse.json()).user).toMatchObject({ name: "Synthetic Registration", email });
+
+  const duplicate = await request.post(`${baseURL}/api/auth/sign-up/email`, {
+    data: { name: "Synthetic Registration", email, password },
     headers: { origin: baseURL! },
   });
-  expect(registration.status()).toBe(404);
+  expect(duplicate.status()).toBe(422);
+  expect((await duplicate.json()).code).toBe("USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL");
   await context.close();
 });
 

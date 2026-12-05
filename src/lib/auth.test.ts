@@ -19,6 +19,7 @@ const testEmail = `${testId}@example.test`;
 const testPassword = "Correct-Horse-Clinic-27!";
 let auth: AuthInstance;
 let prisma: PrismaInstance;
+let registeredUserId: string | undefined;
 let routeHandlers: typeof import("../app/api/auth/[...all]/route");
 
 async function authRequest(pathname: string, init?: RequestInit) {
@@ -85,7 +86,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  if (prisma) await prisma.user.deleteMany({ where: { id: testId } });
+  if (prisma) await prisma.user.deleteMany({ where: { id: { in: registeredUserId ? [testId, registeredUserId] : [testId] } } });
   for (const [key, value] of Object.entries(originalEnvironment)) {
     if (value === undefined) delete process.env[key];
     else process.env[key] = value;
@@ -107,22 +108,47 @@ describe("Better Auth configuration and session lifecycle", () => {
     expect(readAuthEnvironment({ BETTER_AUTH_SECRET: "x".repeat(32), BETTER_AUTH_URL: "https://ember.example", VERCEL: "1", VERCEL_ENV: "preview", VERCEL_PROJECT_ID: "prj_nuMevJ9azbkL9nuNp3hmnaaaWhNo", VERCEL_GIT_COMMIT_REF: "other-branch" }).trustedOrigins).toEqual(["https://ember.example"]);
   });
 
-  it("keeps one shared account configuration, disables registration, and stores expiring sessions", () => {
-    expect(auth.options.emailAndPassword).toMatchObject({ enabled: true, disableSignUp: true, minPasswordLength: 12, maxPasswordLength: 128 });
+  it("keeps email registration enabled and stores expiring sessions", () => {
+    expect(auth.options.emailAndPassword).toMatchObject({ enabled: true, disableSignUp: false, minPasswordLength: 12, maxPasswordLength: 128, autoSignIn: true });
     expect(auth.options.trustedOrigins).toContain(previewOrigin);
     expect(auth.options.session).toMatchObject({ expiresIn: 60 * 60 * 12, updateAge: 60 * 60 * 2, storeSessionInDatabase: true, cookieCache: { enabled: false } });
     expect(auth.options.advanced?.useSecureCookies).toBe(false);
   });
 
-  it("rejects public registration and reports invalid credentials without exposing account details", async () => {
+  it("registers through Better Auth, creates a session, and handles duplicate emails", async () => {
+    const registrationEmail = `${testId}@example.test`;
     const registration = await authRequest("/sign-up/email", {
       method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ name: "Not Allowed", email: "new@example.test", password: testPassword }),
+      headers: { "content-type": "application/json", origin: "http://localhost:3000" },
+      body: JSON.stringify({ name: "Synthetic Registration", email: registrationEmail, password: testPassword, rememberMe: true }),
     });
-    expect(registration.status).toBeGreaterThanOrEqual(400);
+    expect(registration.status).toBe(200);
+    const registered = await registration.json();
+    expect(registered.user.email).toBe(registrationEmail);
+    expect(typeof registered.user.id).toBe("string");
+    registeredUserId = registered.user.id;
+    const registrationCookie = cookieHeader(registration);
+    const registrationSession = await authRequest("/get-session", { headers: { cookie: registrationCookie } });
+    expect(registrationSession.status).toBe(200);
+    expect((await registrationSession.json()).user.email).toBe(registrationEmail);
+
+    const duplicate = await authRequest("/sign-up/email", {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: "http://localhost:3000" },
+      body: JSON.stringify({ name: "Synthetic Registration", email: registrationEmail, password: testPassword }),
+    });
+    expect(duplicate.status).toBe(422);
+    expect((await duplicate.json()).code).toBe("USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL");
+
     expect(await prisma.user.findUnique({ where: { id: testId } })).not.toBeNull();
-    expect(await prisma.user.findUnique({ where: { email: "new@example.test" } })).toBeNull();
+    expect(await prisma.user.findUnique({ where: { email: registrationEmail } })).not.toBeNull();
+
+    const registrationSignOut = await authRequest("/sign-out", {
+      method: "POST",
+      headers: { cookie: registrationCookie, origin: "http://localhost:3000" },
+    });
+    expect(registrationSignOut.status).toBe(200);
+    expect(await getValidatedSession(registrationCookie)).toBeNull();
 
     const invalid = await signIn("Wrong-Password-Clinic-27!");
     expect(invalid.response.status).toBeGreaterThanOrEqual(400);
@@ -130,8 +156,9 @@ describe("Better Auth configuration and session lifecycle", () => {
     expect(message).not.toContain(testEmail);
   });
 
-  it("allows only the installed sign-in, session, and sign-out endpoints and methods", async () => {
+  it("allows only the installed sign-in, sign-up, session, and sign-out endpoints and methods", async () => {
     expect(auth.api.signInEmail.path).toBe("/sign-in/email");
+    expect(auth.api.signUpEmail.path).toBe("/sign-up/email");
     expect(auth.api.signInEmail.options.method).toContain("POST");
     expect(auth.api.getSession.path).toBe("/get-session");
     expect(auth.api.getSession.options.method).toContain("GET");
@@ -166,8 +193,17 @@ describe("Better Auth configuration and session lifecycle", () => {
     expect(previewSignIn.status).toBe(200);
   });
 
-  it("rejects registration, management, unknown endpoints, and unsupported methods at the route boundary", async () => {
-    for (const endpoint of ["/sign-up/email", "/update-user", "/change-password", "/delete-user", "/list-sessions", "/revoke-session", "/unknown"]) {
+  it("allows registration and rejects management, unknown endpoints, and unsupported methods at the route boundary", async () => {
+    const signUpResponse = await routedAuthRequest("/sign-up/email", {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: "http://localhost:3000" },
+      body: JSON.stringify({ name: "Routed Registration", email: `${testId}-route@example.test`, password: testPassword }),
+    });
+    expect(signUpResponse.status).toBe(200);
+    const routedSignUp = await signUpResponse.json();
+    await prisma.user.delete({ where: { id: routedSignUp.user.id } });
+
+    for (const endpoint of ["/update-user", "/change-password", "/delete-user", "/list-sessions", "/revoke-session", "/unknown"]) {
       const response = await routedAuthRequest(endpoint, {
         method: "POST",
         headers: { "content-type": "application/json", origin: "http://localhost:3000" },
@@ -182,6 +218,9 @@ describe("Better Auth configuration and session lifecycle", () => {
     const wrongSignInMethod = await routedAuthRequest("/sign-in/email", { method: "GET" });
     expect(wrongSignInMethod.status).toBe(405);
     expect(wrongSignInMethod.headers.get("allow")).toBe("POST");
+    const wrongSignUpMethod = await routedAuthRequest("/sign-up/email", { method: "GET" });
+    expect(wrongSignUpMethod.status).toBe(405);
+    expect(wrongSignUpMethod.headers.get("allow")).toBe("POST");
     for (const method of ["HEAD", "OPTIONS", "PUT", "PATCH", "DELETE"]) {
       const unsupported = await routedAuthRequest("/sign-out", { method });
       expect(unsupported.status, method).toBe(405);

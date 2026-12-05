@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useLocale } from "@/i18n/locale-provider";
 import { translate } from "@/i18n/messages";
 import { authClient } from "@/lib/auth-client";
@@ -53,7 +54,7 @@ export function SignInForm() {
         {pending ? t("Signing in…") : t("Sign in")}
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
       </button>
-      <p className="sign-in-access-note">{t("Sign-in access is managed for the shared cabinet.")}</p>
+      <p className="sign-in-access-note">{t("New to Ember?")} <Link href="/sign-up">{t("Create account")}</Link></p>
     </form>
   );
 }

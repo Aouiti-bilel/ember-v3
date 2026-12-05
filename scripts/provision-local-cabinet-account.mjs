@@ -59,18 +59,32 @@ function guardLocalEnvironment() {
       throw new Error(`Refusing to run in an environment marked ${marker}.`);
     }
   }
-  let databaseUrl;
-  try { databaseUrl = new URL(process.env.DATABASE_URL ?? ""); } catch { throw new Error("DATABASE_URL must identify the local PostgreSQL development database."); }
-  if (!["postgres:", "postgresql:"].includes(databaseUrl.protocol)
-    || !["localhost", "127.0.0.1", "::1"].includes(databaseUrl.hostname)
-    || databaseUrl.pathname !== "/ember_v3_dev") {
-    throw new Error("Refusing to provision outside the local ember_v3_dev PostgreSQL database.");
+  for (const variable of ["DATABASE_URL", "DATABASE_URL_POOLED"]) {
+    const value = process.env[variable];
+    if (!value) {
+      if (variable === "DATABASE_URL") throw new Error("DATABASE_URL must identify the local PostgreSQL development database.");
+      continue;
+    }
+    sensitiveValues.add(value);
+    let databaseUrl;
+    try { databaseUrl = new URL(value); } catch { throw new Error(`${variable} must identify the local PostgreSQL development database.`); }
+    if (databaseUrl.username) sensitiveValues.add(decodeURIComponent(databaseUrl.username));
+    if (databaseUrl.password) sensitiveValues.add(decodeURIComponent(databaseUrl.password));
+    if (!["postgres:", "postgresql:"].includes(databaseUrl.protocol)
+      || databaseUrl.hostname !== "127.0.0.1"
+      || databaseUrl.port !== "55487"
+      || databaseUrl.pathname !== "/ember_v3_dev") {
+      throw new Error(`Refusing ${variable} outside 127.0.0.1:55487/ember_v3_dev.`);
+    }
   }
   return authUrl.origin;
 }
 
 function getJiti() {
   return createJiti(import.meta.url, {
+    // Prisma's runtime expects Node built-ins such as node:path to remain
+    // namespace objects; Jiti's default interop proxy hides that namespace.
+    interopDefault: false,
     alias: {
       "@": path.join(repoRoot, "src"),
       "server-only": path.join(repoRoot, "node_modules/next/dist/compiled/server-only/empty.js"),
@@ -192,7 +206,9 @@ async function main() {
 }
 
 main().catch(async (error) => {
-  const message = redactDiagnostic(error instanceof Error ? error.message : "Local provisioning failed with an unknown error.");
-  console.error(`Provisioning failed during ${currentOperation}: ${message}`);
+  const diagnostic = error instanceof Error
+    ? redactDiagnostic(error.stack ?? error.message)
+    : redactDiagnostic("Local provisioning failed with an unknown error.");
+  console.error(`Provisioning failed during ${currentOperation}:\n${diagnostic}`);
   process.exitCode = 1;
 });

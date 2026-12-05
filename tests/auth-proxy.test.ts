@@ -31,6 +31,11 @@ describe("application authentication proxy", () => {
     expect(response.headers.get("x-middleware-next")).toBe("1");
   });
 
+  it("allows the temporary sign-up page through when no session cookie exists", () => {
+    const response = proxy(new NextRequest("http://localhost:3000/sign-up"));
+    expect(response.headers.get("x-middleware-next")).toBe("1");
+  });
+
   it.each(privateRoutes)("allows %s with a session cookie through to server-side validation", (route) => {
     const request = new NextRequest(`http://localhost:3000${route}`, {
       headers: { cookie: "better-auth.session_token=untrusted-placeholder" },

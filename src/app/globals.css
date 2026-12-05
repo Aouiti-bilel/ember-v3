@@ -530,6 +530,8 @@ a:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; bor
 html[dir="rtl"] .sign-in-submit svg { transform: rotate(180deg); }
 .sign-in-error { margin: 3px 0; border: 1px solid var(--status-danger-border); border-radius: 9px; padding: 10px 12px; color: var(--status-danger); background: var(--status-danger-soft); font-size: 12px; line-height: 1.55; }
 .sign-in-access-note { margin: 3px 0 0; color: #718078; font-size: 11px; line-height: 1.55; text-align: center; }
+.sign-in-access-note a { color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.sign-in-access-note a:hover { color: var(--green-dark); }
 .sign-in-security-note { display: flex; align-items: flex-start; gap: 9px; border-top: 1px solid var(--line); margin-top: 25px; padding-top: 18px; color: #61766d; font-size: 11px; line-height: 1.55; }
 .sign-in-security-note svg { width: 17px; height: 17px; flex: 0 0 auto; color: #5a9681; }
 .sign-in-identity { position: relative; display: grid; min-height: 360px; place-items: center; overflow: hidden; border: 1px solid #dce9e2; border-radius: 28px; background: linear-gradient(145deg, #edf4ee 0%, #e5f1ec 52%, #d9ebe3 100%); }

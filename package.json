@@ -5,7 +5,7 @@
   "scripts": {
     "postinstall": "npm run db:generate",
     "dev": "next dev",
-    "build": "next build",
+    "build": "npm run db:generate && next build",
     "start": "next start",
     "lint": "eslint",
     "test": "node scripts/verify-postgres.mjs --all",

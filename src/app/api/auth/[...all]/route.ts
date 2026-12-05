@@ -6,6 +6,7 @@ export const runtime = "nodejs";
 const ALLOWED_ENDPOINT_METHODS: Readonly<Record<string, readonly string[]>> = {
   "/get-session": ["GET"],
   "/sign-in/email": ["POST"],
+  "/sign-up/email": ["POST"],
   "/sign-out": ["POST"],
 };
 
