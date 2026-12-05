@@ -5,7 +5,9 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import type { Logger } from "@better-auth/core/env";
 import { prisma } from "@/lib/prisma";
 
-type AuthEnvironment = Readonly<Partial<Record<"BETTER_AUTH_SECRET" | "BETTER_AUTH_URL" | "NODE_ENV", string>>>;
+type AuthEnvironment = Readonly<Partial<Record<"BETTER_AUTH_SECRET" | "BETTER_AUTH_URL" | "NODE_ENV" | "VERCEL" | "VERCEL_ENV" | "VERCEL_PROJECT_ID" | "VERCEL_GIT_COMMIT_REF", string>>>;
+
+const PREVIEW_ORIGIN = "https://ember-v3-preview-git-preview-aouitibilels-projects.vercel.app";
 
 function requiredEnvironment(name: "BETTER_AUTH_SECRET" | "BETTER_AUTH_URL", environment: AuthEnvironment) {
   const value = environment[name]?.trim();
@@ -17,10 +19,10 @@ export function readAuthEnvironment(environment: AuthEnvironment = process.env) 
   const secret = requiredEnvironment("BETTER_AUTH_SECRET", environment);
   if (secret.length < 32) throw new Error("BETTER_AUTH_SECRET must contain at least 32 characters.");
 
-  const baseURL = requiredEnvironment("BETTER_AUTH_URL", environment);
+  const configuredBaseURL = requiredEnvironment("BETTER_AUTH_URL", environment);
   let parsedBaseURL: URL;
   try {
-    parsedBaseURL = new URL(baseURL);
+    parsedBaseURL = new URL(configuredBaseURL);
   } catch {
     throw new Error("BETTER_AUTH_URL must be an absolute HTTP or HTTPS origin.");
   }
@@ -31,17 +33,29 @@ export function readAuthEnvironment(environment: AuthEnvironment = process.env) 
     throw new Error("BETTER_AUTH_URL must use HTTPS in production.");
   }
 
-  return { secret, baseURL: parsedBaseURL.origin };
+  const baseURL = parsedBaseURL.origin;
+  const trustedOrigins = [baseURL];
+  if (
+    environment.VERCEL === "1" &&
+    environment.VERCEL_ENV === "preview" &&
+    environment.VERCEL_PROJECT_ID === "prj_nuMevJ9azbkL9nuNp3hmnaaaWhNo" &&
+    environment.VERCEL_GIT_COMMIT_REF === "preview" &&
+    !trustedOrigins.includes(PREVIEW_ORIGIN)
+  ) {
+    trustedOrigins.push(PREVIEW_ORIGIN);
+  }
+
+  return { secret, baseURL, trustedOrigins };
 }
 
 function initializeAuth(transaction = false, logger?: Logger) {
-  const { secret, baseURL } = readAuthEnvironment();
+  const { secret, baseURL, trustedOrigins } = readAuthEnvironment();
 
   return betterAuth({
     appName: "Ember",
     baseURL,
     secret,
-    trustedOrigins: [baseURL],
+    trustedOrigins,
     database: prismaAdapter(prisma, { provider: "postgresql", transaction }),
     ...(logger ? { logger } : {}),
     emailAndPassword: {

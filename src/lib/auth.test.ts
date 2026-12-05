@@ -8,7 +8,12 @@ type PrismaInstance = typeof import("./prisma").prisma;
 const originalEnvironment = {
   BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
   BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
+  VERCEL: process.env.VERCEL,
+  VERCEL_ENV: process.env.VERCEL_ENV,
+  VERCEL_PROJECT_ID: process.env.VERCEL_PROJECT_ID,
+  VERCEL_GIT_COMMIT_REF: process.env.VERCEL_GIT_COMMIT_REF,
 };
+const previewOrigin = "https://ember-v3-preview-git-preview-aouitibilels-projects.vercel.app";
 const testId = `auth-test-${randomUUID()}`;
 const testEmail = `${testId}@example.test`;
 const testPassword = "Correct-Horse-Clinic-27!";
@@ -58,6 +63,10 @@ beforeAll(async () => {
   }
   process.env.BETTER_AUTH_SECRET = "phase5-m3-auth-tests-secret-with-over-32-characters";
   process.env.BETTER_AUTH_URL = "http://localhost:3000";
+  process.env.VERCEL = "1";
+  process.env.VERCEL_ENV = "preview";
+  process.env.VERCEL_PROJECT_ID = "prj_nuMevJ9azbkL9nuNp3hmnaaaWhNo";
+  process.env.VERCEL_GIT_COMMIT_REF = "preview";
 
   const authModule = await import("./auth");
   const prismaModule = await import("./prisma");
@@ -91,11 +100,16 @@ describe("Better Auth configuration and session lifecycle", () => {
     expect(() => readAuthEnvironment({ BETTER_AUTH_SECRET: "x".repeat(32) })).toThrow("BETTER_AUTH_URL must be configured");
     expect(() => readAuthEnvironment({ BETTER_AUTH_SECRET: "x".repeat(32), BETTER_AUTH_URL: "not a url" })).toThrow("absolute HTTP or HTTPS origin");
     expect(() => readAuthEnvironment({ NODE_ENV: "production", BETTER_AUTH_SECRET: "x".repeat(32), BETTER_AUTH_URL: "http://localhost:3000" })).toThrow("must use HTTPS in production");
-    expect(readAuthEnvironment({ NODE_ENV: "production", BETTER_AUTH_SECRET: "x".repeat(32), BETTER_AUTH_URL: "https://ember.example/" })).toEqual({ secret: "x".repeat(32), baseURL: "https://ember.example" });
+    expect(readAuthEnvironment({ NODE_ENV: "production", BETTER_AUTH_SECRET: "x".repeat(32), BETTER_AUTH_URL: "https://ember.example/" })).toEqual({ secret: "x".repeat(32), baseURL: "https://ember.example", trustedOrigins: ["https://ember.example"] });
+    expect(readAuthEnvironment({ BETTER_AUTH_SECRET: "x".repeat(32), BETTER_AUTH_URL: "https://ember.example", VERCEL: "1", VERCEL_ENV: "preview", VERCEL_PROJECT_ID: "prj_nuMevJ9azbkL9nuNp3hmnaaaWhNo", VERCEL_GIT_COMMIT_REF: "preview" }).trustedOrigins).toEqual(["https://ember.example", previewOrigin]);
+    expect(readAuthEnvironment({ BETTER_AUTH_SECRET: "x".repeat(32), BETTER_AUTH_URL: "https://ember.example", VERCEL: "1", VERCEL_ENV: "production", VERCEL_PROJECT_ID: "prj_nuMevJ9azbkL9nuNp3hmnaaaWhNo", VERCEL_GIT_COMMIT_REF: "preview" }).trustedOrigins).toEqual(["https://ember.example"]);
+    expect(readAuthEnvironment({ BETTER_AUTH_SECRET: "x".repeat(32), BETTER_AUTH_URL: "https://ember.example", VERCEL: "1", VERCEL_ENV: "preview", VERCEL_PROJECT_ID: "another-project", VERCEL_GIT_COMMIT_REF: "preview" }).trustedOrigins).toEqual(["https://ember.example"]);
+    expect(readAuthEnvironment({ BETTER_AUTH_SECRET: "x".repeat(32), BETTER_AUTH_URL: "https://ember.example", VERCEL: "1", VERCEL_ENV: "preview", VERCEL_PROJECT_ID: "prj_nuMevJ9azbkL9nuNp3hmnaaaWhNo", VERCEL_GIT_COMMIT_REF: "other-branch" }).trustedOrigins).toEqual(["https://ember.example"]);
   });
 
   it("keeps one shared account configuration, disables registration, and stores expiring sessions", () => {
     expect(auth.options.emailAndPassword).toMatchObject({ enabled: true, disableSignUp: true, minPasswordLength: 12, maxPasswordLength: 128 });
+    expect(auth.options.trustedOrigins).toContain(previewOrigin);
     expect(auth.options.session).toMatchObject({ expiresIn: 60 * 60 * 12, updateAge: 60 * 60 * 2, storeSessionInDatabase: true, cookieCache: { enabled: false } });
     expect(auth.options.advanced?.useSecureCookies).toBe(false);
   });
@@ -143,6 +157,13 @@ describe("Better Auth configuration and session lifecycle", () => {
     const afterSignOut = await routedAuthRequest("/get-session", { headers: { cookie } });
     expect(afterSignOut.status).toBe(200);
     expect(await afterSignOut.json()).toBeNull();
+
+    const previewSignIn = await routedAuthRequest("/sign-in/email", {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: previewOrigin },
+      body: JSON.stringify({ email: testEmail, password: testPassword, rememberMe: true }),
+    });
+    expect(previewSignIn.status).toBe(200);
   });
 
   it("rejects registration, management, unknown endpoints, and unsupported methods at the route boundary", async () => {
