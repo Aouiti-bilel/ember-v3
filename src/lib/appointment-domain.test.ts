@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AppointmentStatus } from "@/generated/prisma/enums";
-import { APPOINTMENT_DURATION_PRESETS, DEFAULT_APPOINTMENT_MINUTES, appointmentDurationSchema, appointmentFitsWorkingHours, appointmentInputSchema, appointmentTimesOverlap, canTransitionAppointment, clinicWeekday, formatAppointmentDuration, instantToLocalDateTime, localDateTimeToInstant, parseAppointmentDuration } from "./appointment-domain";
+import { APPOINTMENT_DURATION_PRESETS, DEFAULT_APPOINTMENT_MINUTES, appointmentDurationSchema, appointmentFitsWorkingHours, appointmentInputSchema, appointmentTimesOverlap, canTransitionAppointment, clinicWeekday, formatAppointmentDuration, generateAppointmentSlots, instantToLocalDateTime, localDateTimeToInstant, parseAppointmentDuration } from "./appointment-domain";
 
 describe("appointment domain rules", () => {
   it("converts clinic wall time to an instant and back", () => {
@@ -56,6 +56,39 @@ describe("appointment domain rules", () => {
     expect(appointmentTimesOverlap(start, 20, localDateTimeToInstant("2026-11-30T09:20"), 15)).toBe(false);
     expect(clinicWeekday(localDateTimeToInstant("2026-11-30T00:15"))).toBe(1);
     expect(instantToLocalDateTime(localDateTimeToInstant("2026-11-30T09:00"))).toBe("2026-11-30T09:00");
+  });
+
+  it("generates configurable slots, blocks full appointment durations, and marks pending and booked time", () => {
+    const dateKey = "2026-11-30";
+    const slots = generateAppointmentSlots({
+      dateKey,
+      durationMinutes: 60,
+      schedule: { isOpen: true, opensAt: "09:00", closesAt: "12:00", breakStartsAt: null, breakEndsAt: null },
+      appointments: [
+        { date: localDateTimeToInstant(`${dateKey}T09:00`), durationMinutes: 60, status: AppointmentStatus.SCHEDULED },
+        { date: localDateTimeToInstant(`${dateKey}T10:00`), durationMinutes: 60, status: AppointmentStatus.CONFIRMED },
+      ],
+    });
+    expect(slots.map(({ dateTime, status }) => [dateTime, status])).toEqual([
+      [`${dateKey}T09:00`, "pending"],
+      [`${dateKey}T10:00`, "booked"],
+      [`${dateKey}T11:00`, "available"],
+    ]);
+  });
+
+  it("marks appointments that cross breaks or blocked periods unavailable", () => {
+    const dateKey = "2026-11-30";
+    const slots = generateAppointmentSlots({
+      dateKey,
+      durationMinutes: 30,
+      schedule: { isOpen: true, opensAt: "11:00", closesAt: "14:00", breakStartsAt: "12:00", breakEndsAt: "13:00" },
+      blockedPeriods: [{ startsAt: localDateTimeToInstant(`${dateKey}T13:00`), endsAt: localDateTimeToInstant(`${dateKey}T13:30`) }],
+    });
+    expect(slots.map(({ status }) => status)).toEqual(["available", "available", "unavailable", "unavailable", "unavailable", "available"]);
+  });
+
+  it("returns no slots for holidays and closed days", () => {
+    expect(generateAppointmentSlots({ dateKey: "2026-11-30", schedule: { isOpen: false, opensAt: null, closesAt: null, breakStartsAt: null, breakEndsAt: null } })).toEqual([]);
   });
 
   it("allows only the approved appointment status transitions and treats terminal statuses as final", () => {

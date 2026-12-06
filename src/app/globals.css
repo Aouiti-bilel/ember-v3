@@ -319,6 +319,18 @@ a:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; bor
 .patient-empty p, .patient-history-empty { margin: 0 0 17px; color: #73827a; font-size: 13px; }
 .patient-form-card { max-width: 710px; padding: clamp(20px, 5vw, 36px); }
 .patient-form { display: grid; gap: calc(19px * var(--density-scale)); }
+.calendar-date-filter { display: flex; max-width: 710px; align-items: end; gap: 10px; margin: 0 0 12px; }
+.calendar-date-filter label { display: grid; gap: 6px; color: #52675f; font-size: 12px; font-weight: 700; }
+.calendar-date-filter input { min-height: 42px; border: 1px solid #dfe8e2; border-radius: 9px; padding: 8px 10px; color: #263e36; background: var(--paper); font: inherit; }
+.appointment-slot-list { display: grid; gap: 7px; border: 0; margin: 0; padding: 0; }
+.appointment-slot-list legend { margin-bottom: 2px; color: #41564e; font-size: 12px; font-weight: 750; }
+.appointment-slot { display: flex; min-height: 44px; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 9px; padding: 8px 11px; color: #41564e; background: var(--paper); font-size: 12px; }
+.appointment-slot input { width: auto; min-height: auto; accent-color: var(--accent); }
+.appointment-slot span:first-of-type { flex: 1; font-variant-numeric: tabular-nums; }
+.appointment-slot-available { border-color: var(--accent-border); }
+.appointment-slot-pending { color: #8b5c0c; background: #fff8e9; }
+.appointment-slot-booked, .appointment-slot-unavailable { color: #79857f; background: #f3f5f3; }
+.appointment-slot input:disabled { cursor: not-allowed; }
 .patient-form label { display: grid; gap: 7px; color: #41564e; font-size: 12px; font-weight: 700; }
 .patient-form input, .patient-form textarea { width: 100%; min-height: 44px; border: 1px solid #dfe8e2; border-radius: 9px; padding: 10px 12px; color: #263e36; background: #fff; font: inherit; font-size: 14px; }
 .patient-form textarea { resize: vertical; }
@@ -359,6 +371,19 @@ a:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; bor
 .clinic-time-grid label span { color: #64756d; font-size: 11px; font-weight: 400; }
 .clinic-time-grid input { width: 100%; min-height: 38px; border: 1px solid #dfe8e2; border-radius: 8px; padding: 7px 9px; color: #344b42; background: #fff; font: inherit; font-size: 12px; }
 .clinic-day-form .button { justify-self: start; }
+.special-availability { margin-top: 26px; }
+.special-availability > h2 { margin: 0 0 12px; color: #344b42; font-size: 17px; }
+.special-availability-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+.special-availability-form > label { display: grid; gap: 6px; color: #52675f; font-size: 11px; font-weight: 700; }
+.special-availability-form > label input { min-height: 38px; border: 1px solid #dfe8e2; border-radius: 8px; padding: 7px 9px; color: #344b42; background: var(--paper); font: inherit; }
+.availability-list { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; padding: 16px; background: var(--paper); }
+.availability-list h3 { margin: 0 0 8px; color: #344b42; font-size: 13px; }
+.availability-list ul { margin: 0; padding: 0; list-style: none; }
+.availability-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; }
+.availability-list li + li { border-top: 1px solid var(--line); }
+.availability-list li span, .availability-list li small { display: block; }
+.availability-list li small { margin-top: 3px; color: #6f7e76; }
+.availability-list li .button { min-height: 34px; font-size: 11px; }
 .appointment-duration-form { grid-column: 1 / -1; }
 .appointment-duration-form .clinic-day-header strong { color: var(--accent-foreground); font-size: 12px; }
 .duration-presets { display: flex; flex-wrap: wrap; gap: 8px; border: 0; margin: 0; padding: 0; }

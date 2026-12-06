@@ -10,7 +10,7 @@ import { requireAuthenticatedSession } from "@/lib/auth-server";
 export const dynamic = "force-dynamic";
 
 const statusLabels: Record<AppointmentStatus, string> = {
-  SCHEDULED: "Scheduled", CONFIRMED: "Confirmed", WAITING: "Waiting", IN_CONSULTATION: "In consultation",
+  SCHEDULED: "Pending confirmation", CONFIRMED: "Booked", WAITING: "Waiting", IN_CONSULTATION: "In consultation",
   COMPLETED: "Completed", CANCELLED: "Cancelled", NO_SHOW: "No-show", LEFT: "Left",
 };
 
@@ -60,7 +60,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const dayKeys = Array.from({ length: view === "month" ? 42 : 7 }, (_, index) => addDays(rangeStartKey, index));
   const previousDate = view === "month" ? `${month === 1 ? year - 1 : year}-${String(month === 1 ? 12 : month - 1).padStart(2, "0")}-01` : addDays(selected, -7);
   const nextDate = view === "month" ? `${month === 12 ? year + 1 : year}-${String(month === 12 ? 1 : month + 1).padStart(2, "0")}-01` : addDays(selected, 7);
-  return <main className="patient-page calendar-page"><header className="patient-page-header"><Link href="/" className="patient-back"><span className="directional-arrow" aria-hidden="true">←</span>{t("Dashboard")}</Link><span className="patient-eyebrow">{t("Schedule")}</span><h1>{t("Appointments calendar")}</h1><p>{t("Scheduled, 30-minute appointments in Africa/Tunis time.")}</p></header>
+  return <main className="patient-page calendar-page"><header className="patient-page-header"><Link href="/" className="patient-back"><span className="directional-arrow" aria-hidden="true">←</span>{t("Dashboard")}</Link><span className="patient-eyebrow">{t("Schedule")}</span><h1>{t("Appointments calendar")}</h1><p>{t("Appointments use configurable durations and Africa/Tunis time.")}</p></header>
     <div className="calendar-toolbar"><div className="calendar-view-switch"><Link aria-current={view === "month" ? "page" : undefined} href={`/calendar?view=month&date=${selected}`}>{t("Month")}</Link><Link aria-current={view === "week" ? "page" : undefined} href={`/calendar?view=week&date=${selected}`}>{t("7 days")}</Link></div><div className="calendar-actions"><Link className="button button-secondary" href={`/calendar?view=${view}&date=${previousDate}`} aria-label={t("Previous period")}><span aria-hidden="true">‹</span></Link><form action="/calendar"><input type="hidden" name="view" value={view} /><label className="sr-only" htmlFor="calendar-date">{t("Choose date")}</label><input id="calendar-date" name="date" type="date" dir="ltr" defaultValue={selected} /><button className="button button-secondary" type="submit">{t("Go")}</button></form><Link className="button button-secondary" href={`/calendar?view=${view}&date=${nextDate}`} aria-label={t("Next period")}><span aria-hidden="true">›</span></Link></div><div className="calendar-create-links"><Link href="/clinic-hours">{t("Working hours")}</Link><Link className="button" href="/appointments/new">{t("New appointment")}</Link></div></div>
     <section className={`calendar-grid ${view === "week" ? "calendar-week" : "calendar-month"}`} aria-label={`${t(view === "month" ? "Monthly" : "Seven-day")} ${t("Appointments calendar")}`}>
       {view === "month" && <div className="calendar-weekday-headings">{(locale === "ar" ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] : ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]).map((day) => <span key={day}>{t(day)}</span>)}</div>}

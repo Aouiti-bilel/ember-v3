@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { AppointmentSource, AppointmentStatus, AppointmentType } from "@/generated/prisma/enums";
 import type { Prisma } from "@/generated/prisma/client";
-import { DEFAULT_APPOINTMENT_MINUTES, MAX_APPOINTMENT_MINUTES, appointmentFitsWorkingHours, appointmentInputSchema, appointmentTimesOverlap, canTransitionAppointment, clinicDayInputSchema, clinicWeekday, localDateTimeToInstant, parseAppointmentDuration } from "@/lib/appointment-domain";
+import { DEFAULT_APPOINTMENT_MINUTES, appointmentFitsWorkingHours, appointmentInputSchema, appointmentTimesOverlap, canTransitionAppointment, clinicDayInputSchema, clinicWeekday, instantToLocalDateTime, localDateTimeToInstant, parseAppointmentDuration } from "@/lib/appointment-domain";
+import { getAppointmentSlots } from "@/lib/appointment-availability";
 import { prisma } from "@/lib/prisma";
 import { requireAuthenticatedSession } from "@/lib/auth-server";
 
@@ -19,6 +20,7 @@ export type ClinicDayActionState = {
   values?: { isOpen: boolean; opensAt: string; closesAt: string; breakStartsAt: string; breakEndsAt: string };
 };
 export type AppointmentDurationActionState = { error?: string; saved?: boolean; durationMinutes?: number };
+export type ClinicAvailabilityActionState = { error?: string; saved?: boolean };
 
 function valuesFrom(formData: FormData): NonNullable<AppointmentActionState["values"]> {
   return {
@@ -30,25 +32,12 @@ function valuesFrom(formData: FormData): NonNullable<AppointmentActionState["val
 }
 
 async function validateAvailability(transaction: Prisma.TransactionClient, date: Date, durationMinutes: number, excludeId?: string) {
-  const weekday = clinicWeekday(date);
-  await transaction.$queryRaw`SELECT pg_advisory_xact_lock(72631000, ${weekday})`;
-  const day = await transaction.clinicDaySchedule.findUnique({ where: { weekday } });
-  if (!day || !appointmentFitsWorkingHours(date, day, durationMinutes)) return "That appointment does not fit within clinic hours or overlaps the break.";
-  const end = new Date(date.getTime() + durationMinutes * 60_000);
-  const earliestStart = new Date(date.getTime() - MAX_APPOINTMENT_MINUTES * 60_000);
-  const candidates = await transaction.appointment.findMany({
-    where: {
-      id: excludeId ? { not: excludeId } : undefined,
-      source: AppointmentSource.SCHEDULED,
-      type: { not: AppointmentType.EMERGENCY },
-      status: { in: [AppointmentStatus.SCHEDULED, AppointmentStatus.CONFIRMED, AppointmentStatus.WAITING, AppointmentStatus.IN_CONSULTATION] },
-      date: { gt: earliestStart, lt: end },
-    },
-    select: { id: true, date: true, durationMinutes: true },
-  });
-  return candidates.some((appointment) => appointmentTimesOverlap(date, durationMinutes, appointment.date, appointment.durationMinutes))
-    ? "That appointment overlaps another active appointment. Refresh and choose another time."
-    : undefined;
+  const localDateTime = instantToLocalDateTime(date);
+  const { slots } = await getAppointmentSlots(localDateTime.slice(0, 10), transaction, excludeId, durationMinutes);
+  const slot = slots.find(({ dateTime }) => dateTime === localDateTime);
+  if (slot?.status === "available") return undefined;
+  if (slot?.status === "pending" || slot?.status === "booked") return "That appointment overlaps another active appointment. Refresh and choose another time.";
+  return "That appointment does not fit within clinic hours, a break, or a blocked period.";
 }
 
 function revalidateAppointmentViews() {
@@ -117,6 +106,7 @@ export async function updateAppointmentAction(appointmentId: string, _previous: 
     await prisma.$transaction(async (transaction) => {
       const current = await transaction.appointment.findUnique({ where: { id: appointmentId }, select: { durationMinutes: true, source: true, type: true, status: true } });
       if (!current || current.source !== AppointmentSource.SCHEDULED || current.type === AppointmentType.EMERGENCY || (current.status !== AppointmentStatus.SCHEDULED && current.status !== AppointmentStatus.CONFIRMED)) throw new Error("Appointment can no longer be edited.");
+      await transaction.$queryRaw`SELECT pg_advisory_xact_lock(72631000, ${clinicWeekday(date)})`;
       const availabilityError = await validateAvailability(transaction, date, current.durationMinutes, appointmentId);
       if (availabilityError) throw new Error(availabilityError);
       await transaction.appointment.update({ where: { id: appointmentId }, data: { patientId: parsed.data.patientId, date, type: parsed.data.type, notes: parsed.data.notes || null } });
@@ -132,14 +122,26 @@ export async function updateAppointmentAction(appointmentId: string, _previous: 
 export async function changeAppointmentStatusAction(appointmentId: string, formData: FormData) {
   await requireAuthenticatedSession();
   const requestedStatus = String(formData.get("status")) as AppointmentStatus;
-  const current = await prisma.appointment.findUniqueOrThrow({ where: { id: appointmentId }, select: { status: true, source: true, type: true, arrivedAt: true } });
+  const current = await prisma.appointment.findUniqueOrThrow({ where: { id: appointmentId }, select: { status: true, source: true, type: true, arrivedAt: true, date: true, durationMinutes: true } });
   if (!Object.values(AppointmentStatus).includes(requestedStatus) || !canTransitionAppointment(current.status, requestedStatus)) redirect(`/appointments/${appointmentId}?transition=invalid`);
-  const update = {
-    status: requestedStatus,
-    ...(requestedStatus === AppointmentStatus.WAITING && !current.arrivedAt ? { arrivedAt: new Date() } : {}),
-    ...(requestedStatus !== AppointmentStatus.WAITING ? { queuePriority: false } : {}),
-  };
-  await prisma.appointment.update({ where: { id: appointmentId }, data: update });
+  try {
+    await prisma.$transaction(async (transaction) => {
+      const fresh = await transaction.appointment.findUniqueOrThrow({ where: { id: appointmentId }, select: { status: true, source: true, type: true, arrivedAt: true, date: true, durationMinutes: true } });
+      if (fresh.status !== current.status || !canTransitionAppointment(fresh.status, requestedStatus)) throw new Error("Appointment status changed.");
+      if (requestedStatus === AppointmentStatus.CONFIRMED && fresh.source === AppointmentSource.SCHEDULED && fresh.type !== AppointmentType.EMERGENCY) {
+        await transaction.$queryRaw`SELECT pg_advisory_xact_lock(72631000, ${clinicWeekday(fresh.date)})`;
+        const error = await validateAvailability(transaction, fresh.date, fresh.durationMinutes, appointmentId);
+        if (error) throw new Error(error);
+      }
+      await transaction.appointment.update({ where: { id: appointmentId }, data: {
+        status: requestedStatus,
+        ...(requestedStatus === AppointmentStatus.WAITING && !fresh.arrivedAt ? { arrivedAt: new Date() } : {}),
+        ...(requestedStatus !== AppointmentStatus.WAITING ? { queuePriority: false } : {}),
+      } });
+    });
+  } catch {
+    redirect(`/appointments/${appointmentId}?transition=unavailable`);
+  }
   revalidateAppointmentViews();
   revalidatePath(`/appointments/${appointmentId}`);
   redirect(`/appointments/${appointmentId}`);
@@ -177,7 +179,14 @@ export async function saveClinicDayAction(weekday: number, _previous: ClinicDayA
       where: { source: AppointmentSource.SCHEDULED, type: { not: AppointmentType.EMERGENCY }, status: { in: [AppointmentStatus.SCHEDULED, AppointmentStatus.CONFIRMED, AppointmentStatus.WAITING, AppointmentStatus.IN_CONSULTATION] } },
       select: { date: true, durationMinutes: true },
     });
-    const invalid = activeAppointments.some(({ date, durationMinutes }) => clinicWeekday(date) === weekday && !appointmentFitsWorkingHours(date, dayValues, durationMinutes));
+    const activeDates = [...new Set(activeAppointments.filter(({ date }) => clinicWeekday(date) === weekday).map(({ date }) => instantToLocalDateTime(date).slice(0, 10)))];
+    const dateOverrides = await transaction.clinicDateOverride.findMany({ where: { date: { in: activeDates.map((key) => new Date(`${key}T00:00:00.000Z`)) } } });
+    const overrideByDate = new Map(dateOverrides.map((override) => [override.date.toISOString().slice(0, 10), override]));
+    const invalid = activeAppointments.some(({ date, durationMinutes }) => {
+      if (clinicWeekday(date) !== weekday) return false;
+      const effectiveDay = overrideByDate.get(instantToLocalDateTime(date).slice(0, 10)) ?? dayValues;
+      return !appointmentFitsWorkingHours(date, effectiveDay, durationMinutes);
+    });
     if (!invalid) await transaction.clinicDaySchedule.upsert({ where: { weekday }, create: { weekday, ...dayValues }, update: dayValues });
     return invalid;
   });
@@ -202,4 +211,99 @@ export async function saveAppointmentDurationAction(_previous: AppointmentDurati
   revalidatePath("/clinic-hours");
   revalidatePath("/appointments/new");
   return { saved: true, durationMinutes };
+}
+
+export async function saveClinicDateOverrideAction(_previous: ClinicAvailabilityActionState, formData: FormData): Promise<ClinicAvailabilityActionState> {
+  await requireAuthenticatedSession();
+  const dateKey = String(formData.get("date") ?? "");
+  let date: Date;
+  try { date = localDateTimeToInstant(`${dateKey}T00:00`); }
+  catch { return { error: "Choose a valid exception date." }; }
+  const isOpen = formData.get("isOpen") === "on";
+  const parsed = clinicDayInputSchema.safeParse({
+    isOpen,
+    opensAt: String(formData.get("opensAt") ?? "") || undefined,
+    closesAt: String(formData.get("closesAt") ?? "") || undefined,
+    breakStartsAt: String(formData.get("breakStartsAt") ?? "") || undefined,
+    breakEndsAt: String(formData.get("breakEndsAt") ?? "") || undefined,
+  });
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Check the exception hours." };
+  const dateKeyDb = new Date(`${dateKey}T00:00:00.000Z`);
+  const weekday = clinicWeekday(date);
+  const day = {
+    isOpen,
+    opensAt: isOpen ? parsed.data.opensAt ?? null : null,
+    closesAt: isOpen ? parsed.data.closesAt ?? null : null,
+    breakStartsAt: isOpen ? parsed.data.breakStartsAt ?? null : null,
+    breakEndsAt: isOpen ? parsed.data.breakEndsAt ?? null : null,
+  };
+  const label = String(formData.get("label") ?? "").trim().slice(0, 120) || null;
+  const invalidatesBooking = await prisma.$transaction(async (transaction) => {
+    await transaction.$queryRaw`SELECT pg_advisory_xact_lock(72631000, ${weekday})`;
+    const start = localDateTimeToInstant(`${dateKey}T00:00`);
+    const end = localDateTimeToInstant(`${dateKey}T23:59`);
+    const appointments = await transaction.appointment.findMany({
+      where: { source: AppointmentSource.SCHEDULED, type: { not: AppointmentType.EMERGENCY }, status: { in: [AppointmentStatus.SCHEDULED, AppointmentStatus.CONFIRMED, AppointmentStatus.WAITING, AppointmentStatus.IN_CONSULTATION] }, date: { gte: start, lte: end } },
+      select: { date: true, durationMinutes: true },
+    });
+    const invalid = appointments.some(({ date: appointmentDate, durationMinutes }) => !appointmentFitsWorkingHours(appointmentDate, day, durationMinutes));
+    if (!invalid) await transaction.clinicDateOverride.upsert({ where: { date: dateKeyDb }, create: { date: dateKeyDb, ...day, label }, update: { ...day, label } });
+    return invalid;
+  });
+  if (invalidatesBooking) return { error: "This exception would make an existing appointment unavailable. Resolve that booking first." };
+  revalidatePath("/clinic-hours"); revalidatePath("/appointments/new"); revalidatePath("/calendar");
+  return { saved: true };
+}
+
+export async function addClinicBlockedPeriodAction(_previous: ClinicAvailabilityActionState, formData: FormData): Promise<ClinicAvailabilityActionState> {
+  await requireAuthenticatedSession();
+  const startsText = String(formData.get("startsAt") ?? "");
+  const endsText = String(formData.get("endsAt") ?? "");
+  let startsAt: Date; let endsAt: Date;
+  try { startsAt = localDateTimeToInstant(startsText); endsAt = localDateTimeToInstant(endsText); }
+  catch { return { error: "Choose valid block start and end times." }; }
+  if (startsAt >= endsAt) return { error: "The blocked period must end after it starts." };
+  const label = String(formData.get("label") ?? "").trim().slice(0, 120) || null;
+  const conflict = await prisma.$transaction(async (transaction) => {
+    for (let weekday = 1; weekday <= 7; weekday++) await transaction.$queryRaw`SELECT pg_advisory_xact_lock(72631000, ${weekday})`;
+    const appointments = await transaction.appointment.findMany({
+      where: { source: AppointmentSource.SCHEDULED, type: { not: AppointmentType.EMERGENCY }, status: { in: [AppointmentStatus.SCHEDULED, AppointmentStatus.CONFIRMED, AppointmentStatus.WAITING, AppointmentStatus.IN_CONSULTATION] }, date: { gt: new Date(startsAt.getTime() - 240 * 60_000), lt: endsAt } },
+      select: { date: true, durationMinutes: true },
+    });
+    const overlaps = appointments.some(({ date, durationMinutes }) => appointmentTimesOverlap(startsAt, Math.ceil((endsAt.getTime() - startsAt.getTime()) / 60_000), date, durationMinutes));
+    if (!overlaps) await transaction.clinicBlockedPeriod.create({ data: { startsAt, endsAt, label } });
+    return overlaps;
+  });
+  if (conflict) return { error: "This blocked period overlaps an existing appointment. Existing bookings were kept." };
+  revalidatePath("/clinic-hours"); revalidatePath("/appointments/new"); revalidatePath("/calendar");
+  return { saved: true };
+}
+
+export async function removeClinicBlockedPeriodAction(_previous: ClinicAvailabilityActionState, formData: FormData): Promise<ClinicAvailabilityActionState> {
+  await requireAuthenticatedSession();
+  const id = String(formData.get("id") ?? "");
+  if (!id) return { error: "Choose a blocked period." };
+  await prisma.clinicBlockedPeriod.deleteMany({ where: { id } });
+  revalidatePath("/clinic-hours"); revalidatePath("/appointments/new"); revalidatePath("/calendar");
+  return { saved: true };
+}
+
+export async function removeClinicDateOverrideAction(_previous: ClinicAvailabilityActionState, formData: FormData): Promise<ClinicAvailabilityActionState> {
+  await requireAuthenticatedSession();
+  const dateKey = String(formData.get("date") ?? "");
+  let date: Date;
+  try { date = localDateTimeToInstant(`${dateKey}T00:00`); } catch { return { error: "Choose a valid exception date." }; }
+  const weekday = clinicWeekday(date);
+  const dbDate = new Date(`${dateKey}T00:00:00.000Z`);
+  const result = await prisma.$transaction(async (transaction) => {
+    await transaction.$queryRaw`SELECT pg_advisory_xact_lock(72631000, ${weekday})`;
+    const weeklyDay = await transaction.clinicDaySchedule.findUnique({ where: { weekday } });
+    const appointments = await transaction.appointment.findMany({ where: { source: AppointmentSource.SCHEDULED, type: { not: AppointmentType.EMERGENCY }, status: { in: [AppointmentStatus.SCHEDULED, AppointmentStatus.CONFIRMED, AppointmentStatus.WAITING, AppointmentStatus.IN_CONSULTATION] }, date: { gte: localDateTimeToInstant(`${dateKey}T00:00`), lt: localDateTimeToInstant(`${dateKey}T23:59`) } }, select: { date: true, durationMinutes: true } });
+    if (appointments.some((appointment) => !weeklyDay || !appointmentFitsWorkingHours(appointment.date, weeklyDay, appointment.durationMinutes))) return false;
+    await transaction.clinicDateOverride.deleteMany({ where: { date: dbDate } });
+    return true;
+  });
+  if (!result) return { error: "The regular weekly hours would make an existing appointment unavailable. Keep the date exception." };
+  revalidatePath("/clinic-hours"); revalidatePath("/appointments/new"); revalidatePath("/calendar");
+  return { saved: true };
 }

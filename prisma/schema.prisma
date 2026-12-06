@@ -85,6 +85,27 @@ model ClinicDaySchedule {
   breakEndsAt   String?
 }
 
+model ClinicDateOverride {
+  id            String   @id @default(cuid())
+  date          DateTime @unique @db.Date
+  isOpen        Boolean  @default(false)
+  opensAt       String?
+  closesAt      String?
+  breakStartsAt String?
+  breakEndsAt   String?
+  label         String?
+}
+
+model ClinicBlockedPeriod {
+  id        String   @id @default(cuid())
+  startsAt  DateTime @db.Timestamptz(3)
+  endsAt    DateTime @db.Timestamptz(3)
+  label     String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([startsAt, endsAt])
+}
+
 model User {
   id            String    @id
   name          String

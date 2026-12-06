@@ -109,6 +109,37 @@ export function appointmentTimesOverlap(start: Date, durationMinutes: number, ot
   return start.getTime() < otherEnd && otherStart.getTime() < end;
 }
 
+export type SlotStatus = "available" | "booked" | "pending" | "unavailable";
+export type AppointmentSlot = { dateTime: string; endsAt: string; status: SlotStatus };
+type SlotSchedule = { isOpen: boolean; opensAt: string | null; closesAt: string | null; breakStartsAt: string | null; breakEndsAt: string | null };
+type SlotAppointment = { date: Date; durationMinutes: number; status: AppointmentStatus };
+type SlotBlock = { startsAt: Date; endsAt: Date };
+
+export function generateAppointmentSlots({ dateKey, schedule, durationMinutes = DEFAULT_APPOINTMENT_MINUTES, appointments = [], blockedPeriods = [] }: {
+  dateKey: string;
+  schedule: SlotSchedule | null;
+  durationMinutes?: number;
+  appointments?: SlotAppointment[];
+  blockedPeriods?: SlotBlock[];
+}): AppointmentSlot[] {
+  if (!schedule?.isOpen || !schedule.opensAt || !schedule.closesAt || !Number.isInteger(durationMinutes) || durationMinutes < MIN_APPOINTMENT_MINUTES || durationMinutes > MAX_APPOINTMENT_MINUTES) return [];
+  const start = localDateTimeToInstant(`${dateKey}T${schedule.opensAt}`);
+  const close = localDateTimeToInstant(`${dateKey}T${schedule.closesAt}`);
+  const slots: AppointmentSlot[] = [];
+  for (let cursor = start; cursor.getTime() + durationMinutes * 60_000 <= close.getTime(); cursor = new Date(cursor.getTime() + durationMinutes * 60_000)) {
+    const dateTime = instantToLocalDateTime(cursor);
+    const end = new Date(cursor.getTime() + durationMinutes * 60_000);
+    const matching = appointments.filter((appointment) => appointmentTimesOverlap(cursor, durationMinutes, appointment.date, appointment.durationMinutes));
+    const blocked = blockedPeriods.some((period) => cursor < period.endsAt && period.startsAt < end);
+    const fitsSchedule = appointmentFitsWorkingHours(cursor, schedule, durationMinutes);
+    const status: SlotStatus = matching.length
+      ? matching.some(({ status: appointmentStatus }) => appointmentStatus !== AppointmentStatus.SCHEDULED) ? "booked" : "pending"
+      : blocked || !fitsSchedule ? "unavailable" : "available";
+    slots.push({ dateTime, endsAt: instantToLocalDateTime(end), status });
+  }
+  return slots;
+}
+
 export function formatAppointmentDuration(durationMinutes: number) {
   const hours = Math.floor(durationMinutes / 60);
   const minutes = durationMinutes % 60;

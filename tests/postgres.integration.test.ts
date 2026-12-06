@@ -57,6 +57,8 @@ describe.skipIf(!postgresTestEnabled)("isolated PostgreSQL schema and clinic wor
   afterAll(async () => {
     if (hasSyntheticRows) {
       await prisma.appointment.deleteMany({ where: { id: { startsWith: `m5-${suffix}-` } } });
+      await prisma.clinicBlockedPeriod.deleteMany({ where: { id: { startsWith: `m5-${suffix}-` } } });
+      await prisma.clinicDateOverride.deleteMany({ where: { id: { startsWith: `m5-${suffix}-` } } });
       await prisma.patient.deleteMany({ where: { id: { in: patientIds } } });
       await prisma.user.deleteMany({ where: { id: userId } });
     }
@@ -131,6 +133,10 @@ describe.skipIf(!postgresTestEnabled)("isolated PostgreSQL schema and clinic wor
       id: appointmentIds[8], patientId: patientIds[0], date: base, durationMinutes: 30,
       type: "CONSULTATION", source: "SCHEDULED", status: "SCHEDULED", createdAt: now, updatedAt: now,
     } });
+    await expectRejected(() => prisma.appointment.create({ data: {
+      id: `m5-${suffix}-pending-overlap`, patientId: patientIds[2], date: base, durationMinutes: 30,
+      type: "CONSULTATION", source: "SCHEDULED", status: "SCHEDULED", createdAt: now, updatedAt: now,
+    } }), /overlap|exclusion|constraint/i);
     await prisma.clinicSettings.update({ where: { id: "clinic" }, data: { appointmentDurationMinutes: 90 } });
     expect((await prisma.appointment.findUniqueOrThrow({ where: { id: existing.id } })).durationMinutes).toBe(30);
     await prisma.appointment.create({ data: {
@@ -159,6 +165,15 @@ describe.skipIf(!postgresTestEnabled)("isolated PostgreSQL schema and clinic wor
     expect((await prisma.appointment.findUniqueOrThrow({ where: { id: appointmentIds[9] } })).durationMinutes).toBe(90);
     await prisma.appointment.update({ where: { id: appointmentIds[8] }, data: { date: new Date(base.getTime() + 10 * 60 * 60_000) } });
     expect((await prisma.appointment.findUniqueOrThrow({ where: { id: appointmentIds[8] } })).durationMinutes).toBe(30);
+  });
+
+  it("stores date exceptions and rejects invalid blocked-period ranges", async () => {
+    const date = new Date("2040-01-02T00:00:00.000Z");
+    await prisma.clinicDateOverride.create({ data: { id: `m5-${suffix}-holiday`, date, isOpen: false, label: "Synthetic holiday" } });
+    expect(await prisma.clinicDateOverride.findUnique({ where: { date } })).toMatchObject({ isOpen: false, label: "Synthetic holiday" });
+    await expectRejected(() => prisma.clinicBlockedPeriod.create({ data: {
+      id: `m5-${suffix}-invalid-block`, startsAt: new Date("2040-01-02T12:00:00.000Z"), endsAt: new Date("2040-01-02T11:00:00.000Z"),
+    } }), /ClinicBlockedPeriod_range_valid|constraint/i);
   });
 
   it("signs into Better Auth, validates the database-backed session, and signs out", async () => {

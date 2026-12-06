@@ -17,7 +17,7 @@ export function translate(locale: Locale, key: string): string {
 
 export function translateEnum(locale: Locale, value: string): string {
   const labels: Record<string, string> = {
-    SCHEDULED: "Scheduled", CONFIRMED: "Confirmed", WAITING: "Waiting", IN_CONSULTATION: "In consultation",
+    SCHEDULED: "Pending confirmation", CONFIRMED: "Booked", WAITING: "Waiting", IN_CONSULTATION: "In consultation",
     COMPLETED: "Completed", CANCELLED: "Cancelled", NO_SHOW: "No-show", LEFT: "Left",
     CONSULTATION: "Consultation", FOLLOW_UP: "Follow-up", CHECK_UP: "Check-up", EMERGENCY: "Emergency",
     WALK_IN: "Walk-in", IN_PERSON: "In person",
