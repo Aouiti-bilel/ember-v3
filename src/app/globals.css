@@ -359,6 +359,13 @@ a:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; bor
 .clinic-time-grid label span { color: #64756d; font-size: 11px; font-weight: 400; }
 .clinic-time-grid input { width: 100%; min-height: 38px; border: 1px solid #dfe8e2; border-radius: 8px; padding: 7px 9px; color: #344b42; background: #fff; font: inherit; font-size: 12px; }
 .clinic-day-form .button { justify-self: start; }
+.appointment-duration-form { grid-column: 1 / -1; }
+.appointment-duration-form .clinic-day-header strong { color: var(--accent-foreground); font-size: 12px; }
+.duration-presets { display: flex; flex-wrap: wrap; gap: 8px; border: 0; margin: 0; padding: 0; }
+.duration-presets legend { width: 100%; margin-bottom: 2px; color: #52675f; font-size: 11px; font-weight: 700; }
+.duration-presets label { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; padding: 7px 11px; color: #52675f; background: var(--paper); font-size: 11px; cursor: pointer; }
+.duration-presets input { accent-color: var(--accent); }
+.duration-custom { max-width: 340px; }
 .clinic-saved { margin: 0; color: var(--status-success); font-size: 12px; font-weight: 650; }
 .calendar-page { max-width: var(--content-width-wide-page); }
 .calendar-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 13px; margin-bottom: 16px; }

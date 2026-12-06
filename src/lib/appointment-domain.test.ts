@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AppointmentStatus } from "@/generated/prisma/enums";
-import { appointmentFitsWorkingHours, appointmentInputSchema, canTransitionAppointment, clinicWeekday, instantToLocalDateTime, localDateTimeToInstant } from "./appointment-domain";
+import { APPOINTMENT_DURATION_PRESETS, DEFAULT_APPOINTMENT_MINUTES, appointmentDurationSchema, appointmentFitsWorkingHours, appointmentInputSchema, appointmentTimesOverlap, canTransitionAppointment, clinicWeekday, formatAppointmentDuration, instantToLocalDateTime, localDateTimeToInstant, parseAppointmentDuration } from "./appointment-domain";
 
 describe("appointment domain rules", () => {
   it("converts clinic wall time to an instant and back", () => {
@@ -9,23 +9,53 @@ describe("appointment domain rules", () => {
     expect(instantToLocalDateTime(instant)).toBe("2026-11-30T12:00");
   });
 
-  it("rejects invalid dates and non-half-hour appointment starts", () => {
+  it("defaults new appointments to 30 minutes and accepts minute-level start times", () => {
+    expect(DEFAULT_APPOINTMENT_MINUTES).toBe(30);
     expect(() => localDateTimeToInstant("2026-02-30T09:00")).toThrow();
-    expect(appointmentInputSchema.safeParse({ patientId: "p1", dateTime: "2026-11-30T09:15", type: "CONSULTATION" }).success).toBe(false);
+    expect(appointmentInputSchema.safeParse({ patientId: "p1", dateTime: "2026-11-30T09:15", type: "CONSULTATION" }).success).toBe(true);
     expect(appointmentInputSchema.safeParse({ patientId: "p1", dateTime: "2026-11-30T09:30", type: "CONSULTATION" }).success).toBe(true);
+  });
+
+  it("accepts preset and custom durations within clinic boundaries", () => {
+    expect(APPOINTMENT_DURATION_PRESETS).toEqual([15, 20, 30, 45, 60, 90, 120]);
+    for (const preset of APPOINTMENT_DURATION_PRESETS) expect(appointmentDurationSchema.safeParse(preset).success).toBe(true);
+    expect(appointmentDurationSchema.safeParse(90).success).toBe(true);
+    expect(appointmentDurationSchema.safeParse(5).success).toBe(true);
+    expect(appointmentDurationSchema.safeParse(4).success).toBe(false);
+    expect(appointmentDurationSchema.safeParse(241).success).toBe(false);
+    expect(appointmentDurationSchema.safeParse(15.5).success).toBe(false);
+    expect(parseAppointmentDuration("1", "30")).toBe(90);
+    expect(parseAppointmentDuration("0", "15")).toBe(15);
+    expect(parseAppointmentDuration("4", "59")).toBeUndefined();
+    expect(parseAppointmentDuration("0", "4")).toBeUndefined();
+    expect(formatAppointmentDuration(90)).toBe("1h 30m");
   });
 
   it("uses the clinic weekday when checking working hours", () => {
     expect(clinicWeekday(localDateTimeToInstant("2026-11-30T09:00"))).toBe(1);
   });
 
-  it("requires the full 30-minute slot to fit and avoids the optional break", () => {
+  it("checks the full configured appointment duration against breaks and closing time", () => {
     const schedule = { isOpen: true, opensAt: "09:00", closesAt: "17:00", breakStartsAt: "12:00", breakEndsAt: "13:00" };
     expect(appointmentFitsWorkingHours(localDateTimeToInstant("2026-11-30T09:00"), schedule)).toBe(true);
     expect(appointmentFitsWorkingHours(localDateTimeToInstant("2026-11-30T11:30"), schedule)).toBe(true);
     expect(appointmentFitsWorkingHours(localDateTimeToInstant("2026-11-30T12:00"), schedule)).toBe(false);
     expect(appointmentFitsWorkingHours(localDateTimeToInstant("2026-11-30T16:30"), schedule)).toBe(true);
     expect(appointmentFitsWorkingHours(localDateTimeToInstant("2026-11-30T17:00"), schedule)).toBe(false);
+    expect(appointmentFitsWorkingHours(localDateTimeToInstant("2026-11-30T11:30"), schedule, 45)).toBe(false);
+    expect(appointmentFitsWorkingHours(localDateTimeToInstant("2026-11-30T15:30"), schedule, 90)).toBe(true);
+    expect(appointmentFitsWorkingHours(localDateTimeToInstant("2026-11-30T15:45"), schedule, 90)).toBe(false);
+    expect(appointmentFitsWorkingHours(localDateTimeToInstant("2026-11-30T12:30"), schedule, 15)).toBe(false);
+    expect(appointmentFitsWorkingHours(localDateTimeToInstant("2026-11-30T09:00"), { ...schedule, isOpen: false }, 15)).toBe(false);
+  });
+
+  it("detects overlap using each appointment's stored duration and clinic timezone", () => {
+    const start = localDateTimeToInstant("2026-11-30T09:00");
+    expect(appointmentTimesOverlap(start, 90, localDateTimeToInstant("2026-11-30T10:15"), 30)).toBe(true);
+    expect(appointmentTimesOverlap(start, 90, localDateTimeToInstant("2026-11-30T10:30"), 30)).toBe(false);
+    expect(appointmentTimesOverlap(start, 20, localDateTimeToInstant("2026-11-30T09:20"), 15)).toBe(false);
+    expect(clinicWeekday(localDateTimeToInstant("2026-11-30T00:15"))).toBe(1);
+    expect(instantToLocalDateTime(localDateTimeToInstant("2026-11-30T09:00"))).toBe("2026-11-30T09:00");
   });
 
   it("allows only the approved appointment status transitions and treats terminal statuses as final", () => {

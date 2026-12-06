@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 const postgresTestEnabled = process.env.EMBER_PG_TEST === "1";
 const suffix = randomUUID().replaceAll("-", "");
 const patientIds = [`m5-${suffix}-patient-a`, `m5-${suffix}-patient-b`, `m5-${suffix}-patient-c`, `m5-${suffix}-patient-d`];
-const appointmentIds = Array.from({ length: 8 }, (_, index) => `m5-${suffix}-appointment-${index}`);
+const appointmentIds = Array.from({ length: 14 }, (_, index) => `m5-${suffix}-appointment-${index}`);
 const userId = `m5-${suffix}-user`;
 const accountId = `m5-${suffix}-account`;
 const email = `m5-${suffix}@example.test`;
@@ -120,6 +120,45 @@ describe.skipIf(!postgresTestEnabled)("isolated PostgreSQL schema and clinic wor
     await prisma.appointment.update({ where: { id: `m5-${suffix}-emergency` }, data: { status: "IN_CONSULTATION" } });
     expect((await prisma.appointment.findUniqueOrThrow({ where: { id: `m5-${suffix}-emergency` } })).queuePriority).toBe(false);
     await prisma.appointment.update({ where: { id: `m5-${suffix}-emergency` }, data: { status: "COMPLETED" } });
+  });
+
+  it("stores appointment durations independently from the clinic default and enforces concurrent overlap", async () => {
+    const now = new Date();
+    const base = new Date(Date.now() + 5 * 86_400_000);
+    const settings = await prisma.clinicSettings.findUniqueOrThrow({ where: { id: "clinic" } });
+    expect(settings.appointmentDurationMinutes).toBe(30);
+    const existing = await prisma.appointment.create({ data: {
+      id: appointmentIds[8], patientId: patientIds[0], date: base, durationMinutes: 30,
+      type: "CONSULTATION", source: "SCHEDULED", status: "SCHEDULED", createdAt: now, updatedAt: now,
+    } });
+    await prisma.clinicSettings.update({ where: { id: "clinic" }, data: { appointmentDurationMinutes: 90 } });
+    expect((await prisma.appointment.findUniqueOrThrow({ where: { id: existing.id } })).durationMinutes).toBe(30);
+    await prisma.appointment.create({ data: {
+      id: appointmentIds[9], patientId: patientIds[1], date: new Date(base.getTime() + 30 * 60_000), durationMinutes: 90,
+      type: "CONSULTATION", source: "SCHEDULED", status: "SCHEDULED", createdAt: now, updatedAt: now,
+    } });
+    await expectRejected(() => prisma.appointment.create({ data: {
+      id: appointmentIds[10], patientId: patientIds[2], date: new Date(base.getTime() + 60 * 60_000), durationMinutes: 20,
+      type: "CONSULTATION", source: "SCHEDULED", status: "SCHEDULED", createdAt: now, updatedAt: now,
+    } }), /overlap|exclusion|constraint/i);
+    await expectRejected(() => prisma.appointment.update({ where: { id: appointmentIds[8] }, data: { date: new Date(base.getTime() + 45 * 60_000) } }), /overlap|exclusion|constraint/i);
+
+    const concurrentStart = new Date(base.getTime() + 4 * 60 * 60_000);
+    const attempts = await Promise.allSettled([0, 1].map((index) => prisma.appointment.create({ data: {
+      id: appointmentIds[11 + index], patientId: patientIds[index], date: concurrentStart, durationMinutes: 90,
+      type: "CONSULTATION", source: "SCHEDULED", status: "SCHEDULED", createdAt: now, updatedAt: now,
+    } })));
+    expect(attempts.filter((result) => result.status === "fulfilled")).toHaveLength(1);
+    expect(attempts.filter((result) => result.status === "rejected")).toHaveLength(1);
+    await prisma.appointment.update({ where: { id: appointmentIds[9] }, data: { status: "CANCELLED" } });
+    await prisma.appointment.create({ data: {
+      id: appointmentIds[13], patientId: patientIds[3], date: new Date(base.getTime() + 60 * 60_000), durationMinutes: 20,
+      type: "CONSULTATION", source: "SCHEDULED", status: "SCHEDULED", createdAt: now, updatedAt: now,
+    } });
+    await prisma.clinicSettings.update({ where: { id: "clinic" }, data: { appointmentDurationMinutes: 30 } });
+    expect((await prisma.appointment.findUniqueOrThrow({ where: { id: appointmentIds[9] } })).durationMinutes).toBe(90);
+    await prisma.appointment.update({ where: { id: appointmentIds[8] }, data: { date: new Date(base.getTime() + 10 * 60 * 60_000) } });
+    expect((await prisma.appointment.findUniqueOrThrow({ where: { id: appointmentIds[8] } })).durationMinutes).toBe(30);
   });
 
   it("signs into Better Auth, validates the database-backed session, and signs out", async () => {

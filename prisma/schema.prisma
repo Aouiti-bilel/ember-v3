@@ -53,6 +53,7 @@ model Appointment {
   id            String            @id @default(cuid())
   patientId     String
   date          DateTime          @db.Timestamptz(3)
+  durationMinutes Int              @default(30)
   type          AppointmentType
   source        AppointmentSource @default(SCHEDULED)
   status        AppointmentStatus @default(SCHEDULED)
@@ -67,6 +68,11 @@ model Appointment {
   @@index([source, type, status, date])
   @@index([status, queuePriority, arrivedAt])
   @@index([patientId, date])
+}
+
+model ClinicSettings {
+  id                     String @id @default("clinic")
+  appointmentDurationMinutes Int @default(30)
 }
 
 model ClinicDaySchedule {

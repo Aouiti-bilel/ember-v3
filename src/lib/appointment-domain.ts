@@ -2,11 +2,27 @@ import { z } from "zod";
 import { AppointmentStatus, AppointmentType } from "@/generated/prisma/enums";
 
 export const CLINIC_TIME_ZONE = "Africa/Tunis";
-export const APPOINTMENT_MINUTES = 30;
+export const DEFAULT_APPOINTMENT_MINUTES = 30;
+export const MIN_APPOINTMENT_MINUTES = 5;
+export const MAX_APPOINTMENT_MINUTES = 240;
+export const APPOINTMENT_DURATION_PRESETS = [15, 20, 30, 45, 60, 90, 120] as const;
+
+export const appointmentDurationSchema = z.number().int().min(MIN_APPOINTMENT_MINUTES).max(MAX_APPOINTMENT_MINUTES);
+
+export function parseAppointmentDuration(hoursValue: string | null, minutesValue: string | null) {
+  const hours = hoursValue !== null && /^\d+$/.test(hoursValue) ? Number(hoursValue) : NaN;
+  const minutes = minutesValue !== null && /^\d+$/.test(minutesValue) ? Number(minutesValue) : NaN;
+  const durationMinutes = hours * 60 + minutes;
+  return Number.isInteger(hours) && hours >= 0 && hours <= 4
+    && Number.isInteger(minutes) && minutes >= 0 && minutes <= 59
+    && appointmentDurationSchema.safeParse(durationMinutes).success
+    ? durationMinutes
+    : undefined;
+}
 
 export const appointmentInputSchema = z.object({
   patientId: z.string().min(1, "Choose a patient."),
-  dateTime: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:(00|30)$/, "Appointments start on the hour or half-hour."),
+  dateTime: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:[0-5]\d$/, "Choose a valid appointment start time."),
   type: z.enum([AppointmentType.CONSULTATION, AppointmentType.FOLLOW_UP, AppointmentType.CHECK_UP], { error: "Choose a valid appointment type." }),
   notes: z.string().trim().max(2000, "Notes must be 2,000 characters or fewer.").optional(),
 });
@@ -75,15 +91,30 @@ export function clinicTime(date: Date) {
   return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
 }
 
-export function appointmentFitsWorkingHours(date: Date, day: { isOpen: boolean; opensAt: string | null; closesAt: string | null; breakStartsAt: string | null; breakEndsAt: string | null }) {
+export function appointmentFitsWorkingHours(date: Date, day: { isOpen: boolean; opensAt: string | null; closesAt: string | null; breakStartsAt: string | null; breakEndsAt: string | null }, durationMinutes = DEFAULT_APPOINTMENT_MINUTES) {
+  if (!appointmentDurationSchema.safeParse(durationMinutes).success) return false;
   if (!day.isOpen || !day.opensAt || !day.closesAt) return false;
   const start = clinicTime(date);
-  const endDate = new Date(date.getTime() + APPOINTMENT_MINUTES * 60_000);
+  const endDate = new Date(date.getTime() + durationMinutes * 60_000);
   const end = clinicTime(endDate);
   const crossesDate = instantToLocalDateTime(endDate).slice(0, 10) !== instantToLocalDateTime(date).slice(0, 10);
   if (start < day.opensAt || end > day.closesAt || crossesDate) return false;
   if (day.breakStartsAt && day.breakEndsAt && start < day.breakEndsAt && end > day.breakStartsAt) return false;
   return true;
+}
+
+export function appointmentTimesOverlap(start: Date, durationMinutes: number, otherStart: Date, otherDurationMinutes: number) {
+  const end = start.getTime() + durationMinutes * 60_000;
+  const otherEnd = otherStart.getTime() + otherDurationMinutes * 60_000;
+  return start.getTime() < otherEnd && otherStart.getTime() < end;
+}
+
+export function formatAppointmentDuration(durationMinutes: number) {
+  const hours = Math.floor(durationMinutes / 60);
+  const minutes = durationMinutes % 60;
+  if (hours && minutes) return `${hours}h ${minutes}m`;
+  if (hours) return `${hours}h`;
+  return `${minutes} min`;
 }
 
 export const APPOINTMENT_TRANSITIONS: Record<AppointmentStatus, readonly AppointmentStatus[]> = {
