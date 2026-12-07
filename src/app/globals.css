@@ -342,6 +342,27 @@ a:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; bor
 .duplicate-warning ul { margin: 8px 0 13px; padding-inline-start: 20px; }
 .duplicate-warning a { color: #347e73; font-weight: 700; }
 .patient-cancel { justify-self: start; color: #658075; font-size: 12px; text-decoration: none; }
+.booking-page { width: min(100% - 32px, 1180px); }
+.booking-form-card { max-width: none; padding: clamp(18px, 2.4vw, 30px); }
+.booking-page .calendar-date-filter { max-width: none; }
+.booking-form { grid-template-columns: minmax(240px, .7fr) minmax(0, 1.7fr); align-items: start; gap: 18px 24px; }
+.booking-form > label { grid-column: 1; }
+.booking-form > .appointment-slot-list { grid-column: 2; grid-row: 1 / span 3; }
+.booking-form > .archive-notice, .booking-form > .form-error, .booking-form > button, .booking-form > .patient-cancel { grid-column: 1; }
+.appointment-slot-list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+.appointment-slot-list legend { grid-column: 1 / -1; margin-bottom: 3px; }
+.appointment-slot { position: relative; display: grid; min-height: 68px; align-content: center; justify-items: start; gap: 5px; border-radius: 12px; padding: 10px 12px; transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease; }
+.appointment-slot:has(input:not(:disabled)) { cursor: pointer; }
+.appointment-slot:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent); }
+.appointment-slot input { position: absolute; top: 10px; inset-inline-end: 10px; width: 14px; height: 14px; margin: 0; accent-color: var(--accent); }
+.appointment-slot-time { font-size: 15px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.appointment-slot-status { color: #688077; font-size: 10px; font-weight: 650; }
+.appointment-slot-available { border-color: var(--accent-border); background: #f7fbf8; }
+.appointment-slot-available .appointment-slot-status { color: #367866; }
+.appointment-slot-pending { border-color: #f0d8a9; color: #8b5c0c; background: #fff8e9; }
+.appointment-slot-booked, .appointment-slot-unavailable, .appointment-slot-past { border-color: #e4e9e5; color: #79857f; background: #f3f5f3; }
+.appointment-slot-past .appointment-slot-time { text-decoration: line-through; text-decoration-color: #aab3ad; }
+.appointment-slot input:disabled { cursor: not-allowed; }
 .patient-detail-card { margin-top: 14px; padding: 20px 22px; }
 .patient-detail-top h2 { margin: 0; color: #344b42; font-size: 16px; }
 .patient-details { display: grid; grid-template-columns: 1fr 1fr; gap: 19px 28px; margin: 20px 0 0; }
@@ -490,6 +511,9 @@ a:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; bor
 }
 
 @media (max-width: 850px) {
+  .booking-form { grid-template-columns: 1fr; }
+  .booking-form > label, .booking-form > .appointment-slot-list, .booking-form > .archive-notice, .booking-form > .form-error, .booking-form > button, .booking-form > .patient-cancel { grid-column: 1; grid-row: auto; }
+  .appointment-slot-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .dashboard-shell { padding: 22px 22px 18px; }
   .medical-hero { min-height: 232px; padding: 30px; }
   .hero-art { inset-inline-end: -35px; opacity: .75; }
@@ -502,6 +526,15 @@ a:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; bor
 }
 
 @media (max-width: 560px) {
+  .booking-page { width: min(100% - 24px, 1180px); padding-top: 20px; }
+  .booking-page .patient-page-header { margin-bottom: 18px; }
+  .booking-page .patient-back { margin-bottom: 16px; }
+  .booking-form-card { padding: 16px; }
+  .booking-form { gap: 15px; }
+  .booking-page .calendar-date-filter { align-items: end; }
+  .booking-page .calendar-date-filter .button { min-height: 42px; padding-inline: 12px; white-space: nowrap; }
+  .appointment-slot-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .appointment-slot { min-height: 62px; padding: 8px 10px; }
   .dashboard-shell { padding: 16px 14px 14px; }
   .dashboard-meta { margin-bottom: 13px; }
   .brand-mark { font-size: 17px; }

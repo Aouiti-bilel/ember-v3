@@ -6,6 +6,7 @@ export const fr = {
     options: { en: "Anglais", fr: "Français", ar: "Arabe" },
   },
   text: Object.assign({
+    "Past time": "Heure passée", "Past appointment times are not allowed.": "Les heures de rendez-vous passées ne sont pas autorisées.",
     Dashboard: "Tableau de bord", Calendar: "Calendrier", Patients: "Patients", "Waiting Room": "Salle d’attente",
     "New appointment": "Nouveau rendez-vous", "Edit appointment": "Modifier le rendez-vous", Appointment: "Rendez-vous",
     "Add patient": "Ajouter un patient", "Edit patient": "Modifier le patient", "Patient record": "Dossier patient",

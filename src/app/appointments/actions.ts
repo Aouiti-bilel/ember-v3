@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { AppointmentSource, AppointmentStatus, AppointmentType } from "@/generated/prisma/enums";
 import type { Prisma } from "@/generated/prisma/client";
-import { DEFAULT_APPOINTMENT_MINUTES, appointmentFitsWorkingHours, appointmentInputSchema, appointmentTimesOverlap, canTransitionAppointment, clinicDayInputSchema, clinicWeekday, instantToLocalDateTime, localDateTimeToInstant, parseAppointmentDuration } from "@/lib/appointment-domain";
+import { DEFAULT_APPOINTMENT_MINUTES, appointmentFitsWorkingHours, appointmentInputSchema, appointmentTimesOverlap, canTransitionAppointment, clinicDayInputSchema, clinicWeekday, instantToLocalDateTime, isPastAppointmentTime, localDateTimeToInstant, parseAppointmentDuration } from "@/lib/appointment-domain";
 import { getAppointmentSlots } from "@/lib/appointment-availability";
 import { prisma } from "@/lib/prisma";
 import { requireAuthenticatedSession } from "@/lib/auth-server";
@@ -32,10 +32,11 @@ function valuesFrom(formData: FormData): NonNullable<AppointmentActionState["val
 }
 
 async function validateAvailability(transaction: Prisma.TransactionClient, date: Date, durationMinutes: number, excludeId?: string) {
+  if (isPastAppointmentTime(date)) return "Past appointment times are not allowed.";
   const localDateTime = instantToLocalDateTime(date);
   const { slots } = await getAppointmentSlots(localDateTime.slice(0, 10), transaction, excludeId, durationMinutes);
   const slot = slots.find(({ dateTime }) => dateTime === localDateTime);
-  if (slot?.status === "available") return undefined;
+  if (slot?.status === "available") return isPastAppointmentTime(date) ? "Past appointment times are not allowed." : undefined;
   if (slot?.status === "pending" || slot?.status === "booked") return "That appointment overlaps another active appointment. Refresh and choose another time.";
   return "That appointment does not fit within clinic hours, a break, or a blocked period.";
 }
@@ -85,7 +86,7 @@ export async function createAppointmentAction(_previous: AppointmentActionState,
     });
     appointmentId = created.id;
   } catch (error) {
-    if (error instanceof Error && (error.message.includes("does not fit within") || error.message.includes("overlaps another"))) return { error: error.message, values };
+    if (error instanceof Error && (error.message.includes("does not fit within") || error.message.includes("overlaps another") || error.message === "Past appointment times are not allowed.")) return { error: error.message, values };
     return { error: "That slot is no longer available. Refresh and choose another time.", values };
   }
   revalidateAppointmentViews();
@@ -117,7 +118,8 @@ export async function updateAppointmentAction(appointmentId: string, _previous: 
       if (availabilityError) throw new Error(availabilityError);
       await transaction.appointment.update({ where: { id: appointmentId }, data: { patientId: parsed.data.patientId, date, type: parsed.data.type, notes: parsed.data.notes || null } });
     });
-  } catch {
+  } catch (error) {
+    if (error instanceof Error && error.message === "Past appointment times are not allowed.") return { error: error.message, values };
     return { error: "That slot is no longer available. Refresh and choose another time.", values };
   }
   revalidateAppointmentViews();

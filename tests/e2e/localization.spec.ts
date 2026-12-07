@@ -1,5 +1,23 @@
 import { expect, test } from "@playwright/test";
 
+test("appointment picker stays compact at desktop and mobile widths in French and Arabic", async ({ page, context, baseURL }) => {
+  for (const locale of ["fr", "ar"] as const) {
+    await context.addCookies([{ name: "ember-v3-locale", value: locale, url: baseURL! }]);
+    for (const width of [1920, 1366, 390]) {
+      await page.setViewportSize({ width, height: 1000 });
+      await page.goto("/appointments/new");
+      await expect(page.locator(".booking-page")).toBeVisible();
+      await expect(page.locator(".booking-form-card")).toBeVisible();
+      await expect(page.locator(".appointment-slot-list")).toBeVisible();
+      const columns = await page.locator(".appointment-slot-list").evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(" ").length);
+      expect(columns).toBe(width === 390 ? 2 : 4);
+      if (locale === "ar") await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+      if (locale === "fr") await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+      await page.screenshot({ path: `test-results/appointment-picker-${locale}-${width}.png`, fullPage: true });
+    }
+  }
+});
+
 test("major application routes render with each supported locale", async ({ page, context, baseURL }) => {
   const routes = [
     ["/", { en: "Dashboard", fr: "Tableau de bord", ar: "لوحة التحكم" }],

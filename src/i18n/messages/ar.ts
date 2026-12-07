@@ -6,6 +6,7 @@ export const ar = {
     options: { en: "الإنجليزية", fr: "الفرنسية", ar: "العربية" },
   },
   text: Object.assign({
+    "Past time": "وقت فائت", "Past appointment times are not allowed.": "لا يُسمح بحجز مواعيد في أوقات مضت.",
     Dashboard: "لوحة التحكم", Calendar: "التقويم", Patients: "المرضى", "Waiting Room": "غرفة الانتظار",
     "New appointment": "موعد جديد", "Edit appointment": "تعديل الموعد", Appointment: "الموعد",
     "Add patient": "إضافة مريض", "Edit patient": "تعديل بيانات المريض", "Patient record": "ملف المريض",

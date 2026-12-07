@@ -80,6 +80,15 @@ export function instantToLocalDateTime(date: Date) {
   return `${String(parts.year).padStart(4, "0")}-${String(parts.month).padStart(2, "0")}-${String(parts.day).padStart(2, "0")}T${String(parts.hour).padStart(2, "0")}:${String(parts.minute).padStart(2, "0")}`;
 }
 
+/** Appointment starts at the current instant are rejected along with earlier times. */
+export function isPastAppointmentTime(date: Date, now = new Date()) {
+  return date.getTime() <= now.getTime();
+}
+
+export function isPastClinicLocalDateTime(value: string, now = new Date()) {
+  return isPastAppointmentTime(localDateTimeToInstant(value), now);
+}
+
 export function clinicWeekday(date: Date) {
   const { year, month, day } = zonedParts(date);
   const dayOfWeek = new Date(Date.UTC(year, month - 1, day)).getUTCDay();

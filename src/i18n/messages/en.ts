@@ -6,6 +6,7 @@ export const en = {
     options: { en: "English", fr: "French", ar: "Arabic" },
   },
   text: Object.assign({
+    "Past time": "Past time", "Past appointment times are not allowed.": "Past appointment times are not allowed.",
     Dashboard: "Dashboard", Calendar: "Calendar", Patients: "Patients", "Waiting Room": "Waiting Room",
     "New appointment": "New appointment", "Edit appointment": "Edit appointment", Appointment: "Appointment",
     "Add patient": "Add patient", "Edit patient": "Edit patient", "Patient record": "Patient record",

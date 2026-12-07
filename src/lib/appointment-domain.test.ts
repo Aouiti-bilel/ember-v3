@@ -1,12 +1,24 @@
 import { describe, expect, it } from "vitest";
 import { AppointmentStatus } from "@/generated/prisma/enums";
-import { APPOINTMENT_DURATION_PRESETS, DEFAULT_APPOINTMENT_MINUTES, appointmentDurationSchema, appointmentFitsWorkingHours, appointmentInputSchema, appointmentTimesOverlap, canTransitionAppointment, clinicWeekday, formatAppointmentDuration, generateAppointmentSlots, instantToLocalDateTime, localDateTimeToInstant, parseAppointmentDuration } from "./appointment-domain";
+import { APPOINTMENT_DURATION_PRESETS, DEFAULT_APPOINTMENT_MINUTES, appointmentDurationSchema, appointmentFitsWorkingHours, appointmentInputSchema, appointmentTimesOverlap, canTransitionAppointment, clinicWeekday, formatAppointmentDuration, generateAppointmentSlots, instantToLocalDateTime, isPastAppointmentTime, isPastClinicLocalDateTime, localDateTimeToInstant, parseAppointmentDuration } from "./appointment-domain";
 
 describe("appointment domain rules", () => {
   it("converts clinic wall time to an instant and back", () => {
     const instant = localDateTimeToInstant("2026-11-30T12:00");
     expect(instant.toISOString()).toBe("2026-11-30T11:00:00.000Z");
     expect(instantToLocalDateTime(instant)).toBe("2026-11-30T12:00");
+  });
+
+  it("rejects past and exact-current starts while allowing future clinic-local starts across timezone boundaries", () => {
+    const now = new Date("2026-11-30T11:00:00.000Z"); // 12:00 in Africa/Tunis
+    expect(isPastClinicLocalDateTime("2026-11-30T09:00", now)).toBe(true);
+    expect(isPastClinicLocalDateTime("2026-11-30T11:30", now)).toBe(true);
+    expect(isPastClinicLocalDateTime("2026-11-30T12:00", now)).toBe(true);
+    expect(isPastClinicLocalDateTime("2026-11-30T14:00", now)).toBe(false);
+    expect(isPastClinicLocalDateTime("2026-12-01T09:00", now)).toBe(false);
+    expect(isPastClinicLocalDateTime("2026-11-29T23:59", now)).toBe(true);
+    expect(isPastAppointmentTime(new Date(now.getTime() - 1), now)).toBe(true);
+    expect(isPastAppointmentTime(new Date(now.getTime() + 1), now)).toBe(false);
   });
 
   it("defaults new appointments to 30 minutes and accepts minute-level start times", () => {
