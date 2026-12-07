@@ -18,7 +18,7 @@ const types = [
   [AppointmentType.CHECK_UP, "Check-up"],
 ] as const;
 
-export function AppointmentForm({ action, patients, initial, hoursConfigured, hasAvailableSlots, durationMinutes, slots, dateKey }: { action: Action; patients: PatientOption[]; initial?: { patientId: string; dateTime: string; type: string; notes: string | null }; hoursConfigured: boolean; hasAvailableSlots: boolean; durationMinutes: number; slots: AppointmentSlot[]; dateKey: string }) {
+export function AppointmentForm({ action, patients, initial, hoursConfigured, hasAvailableSlots, durationMinutes, slots }: { action: Action; patients: PatientOption[]; initial?: { patientId: string; dateTime: string; type: string; notes: string | null }; hoursConfigured: boolean; hasAvailableSlots: boolean; durationMinutes: number; slots: AppointmentSlot[] }) {
   const [state, formAction, pending] = useActionState(action, {});
   const { locale } = useLocale();
   const t = (text: string) => translate(locale, text);
@@ -27,7 +27,6 @@ export function AppointmentForm({ action, patients, initial, hoursConfigured, ha
   return <form action={formAction} className="patient-form">
     {!hoursConfigured && <p className="archive-notice" role="status">{t("Set clinic working hours before booking an appointment.")} <Link href="/clinic-hours">{t("Configure hours")}</Link></p>}
     <label>{t("Patient")} <span aria-hidden="true">*</span><select name="patientId" required defaultValue={values?.patientId ?? initial?.patientId ?? ""} aria-invalid={Boolean(errors?.patientId?.[0])}><option value="">{t("Choose a patient")}</option>{patients.map((patient) => <option key={patient.id} value={patient.id} dir="auto">{patient.fullName}</option>)}</select>{errors?.patientId?.[0] && <small className="form-error">{t(errors.patientId[0])}</small>}</label>
-    <label>{t("Appointment date")} <span aria-hidden="true">*</span><input type="date" name="date" form="appointment-date-filter" dir="ltr" defaultValue={dateKey} required /></label>
     <fieldset className="appointment-slot-list"><legend>{t("Available appointment times")} · {formatAppointmentDuration(durationMinutes)}</legend>{slots.length === 0 ? <p className="form-hint">{t("No slots are available for this date.")}</p> : slots.map((slot) => {
       const statusLabel = slot.status === "available" ? "Available" : slot.status === "booked" ? "Booked" : slot.status === "pending" ? "Pending confirmation" : "Unavailable";
       return <label key={slot.dateTime} className={`appointment-slot appointment-slot-${slot.status}`}><input type="radio" name="dateTime" value={slot.dateTime} required disabled={slot.status !== "available"} defaultChecked={(values?.dateTime ?? initial?.dateTime) === slot.dateTime} /><span>{slot.dateTime.slice(11)}–{slot.endsAt.slice(11)}</span><span>{t(statusLabel)}</span></label>;

@@ -89,5 +89,6 @@ export const ar = {
     "A calm, connected clinic workspace": "مساحة عمل عيادة هادئة ومترابطة.",
     "Checking session…": "جارٍ التحقق من الجلسة…", "Session status could not be checked.": "تعذر التحقق من حالة الجلسة.", Retry: "إعادة المحاولة",
     "Sign out": "تسجيل الخروج", "Signing out…": "جارٍ تسجيل الخروج…", "Could not sign out. Please try again.": "تعذر تسجيل الخروج. حاول مجدداً.",
+    "Could not save working hours. No changes were saved. Please try again later or contact support.": "تعذر حفظ ساعات العمل. لم تُحفظ أي تغييرات. حاول لاحقاً أو تواصل مع الدعم.",
   }),
 } satisfies LocaleMessages;

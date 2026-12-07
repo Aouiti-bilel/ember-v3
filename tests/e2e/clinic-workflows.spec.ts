@@ -66,14 +66,21 @@ test("patient, scheduled appointment, emergency arrival, queue priority, and ter
   await mondayCard.getByLabel("Closes").fill("17:00");
   await mondayCard.getByRole("button", { name: "Save day" }).click();
   await expect(mondayCard.getByRole("status")).toHaveText("Saved");
+  await page.reload();
+  const savedMondayCard = page.locator(".clinic-day-form").filter({ has: page.getByRole("heading", { name: "Monday" }) });
+  await expect(savedMondayCard.getByRole("checkbox", { name: "Open" })).toBeChecked();
+  await expect(savedMondayCard.getByLabel("Opens")).toHaveValue("09:00");
+  await expect(savedMondayCard.getByLabel("Closes")).toHaveValue("17:00");
 
   console.log("[e2e step] book and complete scheduled appointment");
-  await page.goto("/appointments/new");
+  const appointmentDateTime = nextMondayAtTen();
+  const appointmentDate = appointmentDateTime.slice(0, 10);
+  await page.goto(`/appointments/new?date=${appointmentDate}`);
   await expect(page.locator(".app-page-context")).toHaveText("New appointment");
   await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Calendar", exact: true })).toHaveAttribute("aria-current", "page");
   await expect(page.locator(".patient-form-card")).toHaveCSS("background-color", "rgb(25, 37, 31)");
   await page.locator('select[name="patientId"]').selectOption({ label: `${unique} Patient` });
-  await page.getByLabel(/Appointment date and time/).fill(nextMondayAtTen());
+  await page.getByRole("radio", { name: /10:00–10:30 Available/ }).check();
   await page.getByRole("button", { name: "Book appointment" }).click();
   await expect(page.getByRole("heading", { name: `${unique} Patient` })).toBeVisible();
   const appointmentPath = new URL(page.url()).pathname;

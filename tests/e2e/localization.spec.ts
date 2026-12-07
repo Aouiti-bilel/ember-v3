@@ -27,7 +27,7 @@ test("major application routes render with each supported locale", async ({ page
     await page.goto("/patients/new");
     await expect(page.getByLabel(locale === "fr" ? "Nom complet" : locale === "ar" ? "الاسم الكامل" : "Full name")).toBeVisible();
     await page.goto("/appointments/new");
-    await expect(page.getByLabel(locale === "fr" ? "Date et heure du rendez-vous" : locale === "ar" ? "تاريخ الموعد ووقته" : "Appointment date and time")).toBeVisible();
+    await expect(page.getByLabel(locale === "fr" ? "Choisir une date" : locale === "ar" ? "اختر التاريخ" : "Choose date")).toBeVisible();
   }
 
   await context.addCookies([{ name: "ember-v3-locale", value: "en", url: baseURL! }]);
@@ -43,7 +43,7 @@ test("major application routes render with each supported locale", async ({ page
   const patientPath = new URL(page.url()).pathname;
 
   await page.goto("/clinic-hours");
-  for (const dayForm of await page.locator(".clinic-day-form").all()) {
+  for (const dayForm of await page.locator(".clinic-days > .clinic-day-form:not(.appointment-duration-form)").all()) {
     await dayForm.getByLabel("Open", { exact: true }).check();
     await dayForm.getByLabel("Opens").fill("08:00");
     await dayForm.getByLabel("Closes").fill("17:00");
@@ -52,12 +52,14 @@ test("major application routes render with each supported locale", async ({ page
   }
 
   await page.goto("/appointments/new");
-  await page.locator('[name="patientId"]').selectOption({ label: patientName });
   const appointmentDate = new Date();
   appointmentDate.setDate(appointmentDate.getDate() + 45);
   const pad = (value: number) => String(value).padStart(2, "0");
   const appointmentDateTime = `${appointmentDate.getFullYear()}-${pad(appointmentDate.getMonth() + 1)}-${pad(appointmentDate.getDate())}T10:00`;
-  await page.locator('[name="dateTime"]').fill(appointmentDateTime);
+  await page.locator('#appointment-date-filter [name="date"]').fill(appointmentDateTime.slice(0, 10));
+  await page.getByRole("button", { name: "Show slots" }).click();
+  await page.getByRole("radio", { name: /^10:00–10:30 Available$/ }).check();
+  await page.locator('[name="patientId"]').selectOption({ label: patientName });
   await page.getByLabel("Appointment notes").fill(appointmentNote);
   await page.getByRole("button", { name: "Book appointment" }).click();
   await expect(page.getByText(appointmentNote)).toBeVisible();
@@ -65,9 +67,9 @@ test("major application routes render with each supported locale", async ({ page
   const origin = new URL(page.url()).origin;
 
   const localizedContexts = {
-    en: { patient: "Patient record", patientEdit: "Edit patient", appointment: "Appointment", appointmentEdit: "Edit appointment", status: "Scheduled" },
-    fr: { patient: "Dossier patient", patientEdit: "Modifier le patient", appointment: "Rendez-vous", appointmentEdit: "Modifier le rendez-vous", status: "Planifié" },
-    ar: { patient: "ملف المريض", patientEdit: "تعديل بيانات المريض", appointment: "الموعد", appointmentEdit: "تعديل الموعد", status: "مجدول" },
+    en: { patient: "Patient record", patientEdit: "Edit patient", appointment: "Appointment", appointmentEdit: "Edit appointment", status: "Pending confirmation" },
+    fr: { patient: "Dossier patient", patientEdit: "Modifier le patient", appointment: "Rendez-vous", appointmentEdit: "Modifier le rendez-vous", status: "En attente de confirmation" },
+    ar: { patient: "ملف المريض", patientEdit: "تعديل بيانات المريض", appointment: "الموعد", appointmentEdit: "تعديل الموعد", status: "بانتظار التأكيد" },
   } as const;
   for (const locale of ["en", "fr", "ar"] as const) {
     await context.addCookies([{ name: "ember-v3-locale", value: locale, url: origin }]);

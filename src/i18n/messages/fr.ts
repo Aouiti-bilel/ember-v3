@@ -89,5 +89,6 @@ export const fr = {
     "A calm, connected clinic workspace": "Un espace de travail médical serein et connecté.",
     "Checking session…": "Vérification de la session…", "Session status could not be checked.": "Impossible de vérifier la session.", Retry: "Réessayer",
     "Sign out": "Se déconnecter", "Signing out…": "Déconnexion…", "Could not sign out. Please try again.": "La déconnexion a échoué. Veuillez réessayer.",
+    "Could not save working hours. No changes were saved. Please try again later or contact support.": "Impossible d’enregistrer les horaires. Aucune modification n’a été enregistrée. Réessayez plus tard ou contactez l’assistance.",
   }),
 } satisfies LocaleMessages;

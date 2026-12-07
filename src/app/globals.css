@@ -367,9 +367,9 @@ a:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; bor
 .clinic-open { display: inline-flex; align-items: center; gap: 6px; color: #68796f; font-size: 11px; }
 .clinic-open input { accent-color: var(--accent); }
 .clinic-time-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
-.clinic-time-grid label { display: grid; gap: 5px; color: #52675f; font-size: 11px; font-weight: 700; }
+.clinic-time-grid label { display: grid; min-width: 0; gap: 5px; color: #52675f; font-size: 11px; font-weight: 700; }
 .clinic-time-grid label span { color: #64756d; font-size: 11px; font-weight: 400; }
-.clinic-time-grid input { width: 100%; min-height: 38px; border: 1px solid #dfe8e2; border-radius: 8px; padding: 7px 9px; color: #344b42; background: #fff; font: inherit; font-size: 12px; }
+.clinic-time-grid input { width: 100%; min-width: 0; min-height: 38px; border: 1px solid #dfe8e2; border-radius: 8px; padding: 7px 9px; color: #344b42; background: #fff; font: inherit; font-size: 12px; }
 .clinic-day-form .button { justify-self: start; }
 .special-availability { margin-top: 26px; }
 .special-availability > h2 { margin: 0 0 12px; color: #344b42; font-size: 17px; }
@@ -464,6 +464,7 @@ a:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; bor
   .patient-table li > a { padding-inline-end: 15px; padding-inline-start: 15px; }
   .archive-form { align-items: flex-start; flex-direction: column; }
   .clinic-days { grid-template-columns: 1fr; }
+  .special-availability-grid { grid-template-columns: 1fr; }
   .calendar-toolbar { align-items: stretch; }
   .calendar-actions { order: 2; margin-inline-start: 0; }
   .calendar-actions form { flex: 1; }

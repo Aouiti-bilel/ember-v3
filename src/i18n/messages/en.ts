@@ -96,5 +96,6 @@ export const en = {
     "A calm, connected clinic workspace": "A calm, connected clinic workspace.",
     "Checking session…": "Checking session…", "Session status could not be checked.": "Session status could not be checked.", Retry: "Retry",
     "Sign out": "Sign out", "Signing out…": "Signing out…", "Could not sign out. Please try again.": "Could not sign out. Please try again.",
+    "Could not save working hours. No changes were saved. Please try again later or contact support.": "Could not save working hours. No changes were saved. Please try again later or contact support.",
   }),
 } satisfies LocaleMessages;
