@@ -14,6 +14,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SignUpPage() {
-  if (await getRequestSession()) redirect("/");
+  if (await getRequestSession()) redirect("/dashboard");
   return <SignUpScreen />;
 }

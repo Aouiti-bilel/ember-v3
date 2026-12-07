@@ -32,9 +32,9 @@ async function expectedDashboardCounts() {
   };
 }
 
-test("root route keeps Focus as the sole dashboard composition with exactly four approved KPIs", async ({ page }) => {
+test("dashboard route keeps Focus as the sole dashboard composition with exactly four approved KPIs", async ({ page }) => {
   const expected = await expectedDashboardCounts();
-  await page.goto("/");
+  await page.goto("/dashboard");
 
   await expect(page.getByRole("heading", { name: "Good morning, Doctor." })).toBeVisible();
   const summary = page.getByRole("region", { name: "Today's clinic summary" });

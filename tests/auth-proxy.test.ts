@@ -3,12 +3,17 @@ import { describe, expect, it } from "vitest";
 import { proxy } from "../proxy";
 
 const privateRoutes = [
-  "/", "/appointments", "/appointments/new", "/appointments/appointment-id",
+  "/dashboard", "/appointments", "/appointments/new", "/appointments/appointment-id",
   "/appointments/appointment-id/edit", "/calendar", "/clinic-hours", "/patients",
   "/patients/new", "/patients/patient-id", "/patients/patient-id/edit", "/waiting-room",
 ];
 
 describe("application authentication proxy", () => {
+  it("allows the public landing page without a session", () => {
+    const response = proxy(new NextRequest("http://localhost:3000/"));
+    expect(response.headers.get("x-middleware-next")).toBe("1");
+  });
+
   it.each(["en", "fr", "ar"]) ("redirects an unauthenticated %s request without changing its locale cookie", (locale) => {
     const request = new NextRequest("http://localhost:3000/patients?view=all", {
       headers: { cookie: `ember-v3-locale=${locale}` },

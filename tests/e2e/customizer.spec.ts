@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-const majorRoutes = ["/", "/calendar", "/patients", "/waiting-room", "/clinic-hours"];
+const majorRoutes = ["/dashboard", "/calendar", "/patients", "/waiting-room", "/clinic-hours"];
 const themedSurfaces = [
-  { path: "/", selector: ".metric-card" },
+  { path: "/dashboard", selector: ".metric-card" },
   { path: "/calendar", selector: ".calendar-grid" },
   { path: "/appointments/new", selector: ".patient-form-card" },
   { path: "/patients", selector: ".patient-table" },
@@ -20,7 +20,7 @@ test("Customizer applies theme, accent, density, and layout preferences accessib
 
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.emulateMedia({ colorScheme: "light" });
-  await page.goto("/");
+  await page.goto("/dashboard");
   const root = page.locator("html");
   await expect(root).toHaveAttribute("data-theme", "light");
   await expect(root).toHaveAttribute("data-accent", "teal");
@@ -100,7 +100,7 @@ test("saved theme bootstrap runs in the document head before first paint", async
     });
     observer.observe({ type: "paint", buffered: true });
   });
-  await page.goto("/");
+  await page.goto("/dashboard");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect.poll(() => page.evaluate(() => (window as Window & { emberFirstPaintTheme?: string | null }).emberFirstPaintTheme)).toBe("dark");
   await expect(page.locator("head #ember-customizer-bootstrap")).toHaveCount(1);
@@ -109,7 +109,7 @@ test("saved theme bootstrap runs in the document head before first paint", async
 test("system theme follows the device until an explicit theme is selected", async ({ page }) => {
   await page.addInitScript(() => localStorage.clear());
   await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/");
+  await page.goto("/dashboard");
   const root = page.locator("html");
   await expect(root).toHaveAttribute("data-theme", "dark");
   await expect(root).toHaveAttribute("data-theme-preference", "system");

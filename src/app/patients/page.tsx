@@ -93,7 +93,7 @@ export default async function PatientsPage({ searchParams }: { searchParams: Pro
   const formatCount = (value: number) => formatNumber(locale, value);
 
   return <main className="patient-page patients-directory-page">
-    <header className="patient-directory-header"><div><Link href="/" className="patient-back"><span className="directional-arrow" aria-hidden="true">←</span>{t("Dashboard")}</Link><span className="patient-eyebrow">{t("PATIENT RECORDS")}</span><h1>{t("Patients")}</h1><p>{t("Manage and find patient records across your clinic.")}</p></div><Link className="button" href="/patients/new"><span aria-hidden="true">＋</span>{t("Add patient")}</Link></header>
+    <header className="patient-directory-header"><div><Link href="/dashboard" className="patient-back"><span className="directional-arrow" aria-hidden="true">←</span>{t("Dashboard")}</Link><span className="patient-eyebrow">{t("PATIENT RECORDS")}</span><h1>{t("Patients")}</h1><p>{t("Manage and find patient records across your clinic.")}</p></div><Link className="button" href="/patients/new"><span aria-hidden="true">＋</span>{t("Add patient")}</Link></header>
     <section className="patient-metrics" aria-label={t("Patient statistics")}>
       <PatientMetric icon="patients" label={t("Total patients")} value={formatCount(totalPatients)} />
       <PatientMetric icon="active" label={t("Active patients")} value={formatCount(activePatients)} />

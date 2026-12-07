@@ -21,7 +21,7 @@ test("patient, scheduled appointment, emergency arrival, queue priority, and ter
   });
 
   console.log("[e2e step] apply dark theme and create patient");
-  await page.goto("/");
+  await page.goto("/dashboard");
   await page.getByRole("button", { name: "Open Customizer" }).click();
   const customizer = page.getByRole("dialog", { name: "Customize Ember" });
   await customizer.locator("label.theme-option").filter({ hasText: "Dark" }).click();

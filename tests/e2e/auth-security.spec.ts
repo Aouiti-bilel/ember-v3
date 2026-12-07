@@ -4,7 +4,7 @@ import { readE2ECredentials } from "./credentials";
 import { queryTestDatabase } from "./database";
 
 const privateRoutes = [
-  "/", "/appointments", "/appointments/new", "/appointments/e2e-appointment",
+  "/dashboard", "/appointments", "/appointments/new", "/appointments/e2e-appointment",
   "/appointments/e2e-appointment/edit", "/calendar", "/clinic-hours", "/patients",
   "/patients/new", "/patients/e2e-patient", "/patients/e2e-patient/edit", "/waiting-room",
 ];
@@ -36,7 +36,7 @@ test("authenticated sessions can refresh private routes and are redirected away 
     await expect(page, route).not.toHaveURL(/\/sign-in$/);
   }
   await page.goto("/sign-in");
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/dashboard$/);
 });
 
 test("sign-in errors remain generic", async ({ browser }) => {
@@ -65,7 +65,7 @@ test("public sign-up validates confirmation, creates a session, and handles dupl
 
   await page.getByLabel("Confirm password").fill(password);
   await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/dashboard$/);
   const sessionResponse = await page.request.get(`${baseURL}/api/auth/get-session`);
   expect(sessionResponse.status()).toBe(200);
   expect((await sessionResponse.json()).user).toMatchObject({ name: "Synthetic Registration", email });
@@ -83,7 +83,7 @@ test("session survives refresh, then sign-out revokes it", async ({ browser, bas
   const context = await browser.newContext({ storageState: { cookies: [], origins: [] } });
   const page = await context.newPage();
   await signIn(page);
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/dashboard$/);
   const sessionResponse = await page.request.get(`${baseURL}/api/auth/get-session`);
   expect(sessionResponse.status()).toBe(200);
   const sessionBefore = await sessionResponse.json();
@@ -111,7 +111,7 @@ test("expired sessions no longer authorize private pages", async ({ browser, bas
   const context = await browser.newContext({ storageState: { cookies: [], origins: [] } });
   const page = await context.newPage();
   await signIn(page);
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/dashboard$/);
   const sessionResponse = await page.request.get(`${baseURL}/api/auth/get-session`);
   const session = await sessionResponse.json();
   expect(session?.session?.id).toBeTruthy();

@@ -34,7 +34,7 @@ describe("server-side session enforcement", () => {
 
   it("redirects an already authenticated visitor away from sign-in", async () => {
     mocks.getSession.mockResolvedValue({ user: { id: "synthetic-user" }, session: { id: "active-session" } });
-    await expect(redirectAuthenticatedUserFromSignIn()).rejects.toThrow("REDIRECT:/");
+    await expect(redirectAuthenticatedUserFromSignIn()).rejects.toThrow("REDIRECT:/dashboard");
   });
 
   it("does not redirect an unauthenticated visitor from sign-in", async () => {

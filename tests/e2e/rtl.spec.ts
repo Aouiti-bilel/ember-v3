@@ -12,7 +12,7 @@ test("locale direction mirrors shell, calendar, navigation drawer, and Customize
   for (const locale of locales) {
     await setTestLocale(page, locale);
     await page.setViewportSize({ width: 1440, height: 1000 });
-    await page.goto("/");
+    await page.goto("/dashboard");
     const rtl = directions[locale] === "rtl";
     await expect(page.locator("html")).toHaveAttribute("dir", directions[locale]);
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
@@ -54,7 +54,7 @@ test("locale direction mirrors shell, calendar, navigation drawer, and Customize
     expect(previousArrowTransform).toBe(rtl ? "matrix(-1, 0, 0, 1, 0, 0)" : "none");
 
     await page.setViewportSize({ width: 900, height: 1000 });
-    await page.goto("/");
+    await page.goto("/dashboard");
     if (rtl) await page.screenshot({ path: "test-results/rtl-ar-tablet-dashboard.png", fullPage: true });
     if (locale === "fr") await page.screenshot({ path: "test-results/identity-fr-tablet-dashboard.png", fullPage: true });
     const tabletSidebar = await page.locator(".app-sidebar").boundingBox();
@@ -75,14 +75,14 @@ test("locale direction mirrors shell, calendar, navigation drawer, and Customize
     await expect(customizerButton).toBeFocused();
 
     await page.setViewportSize({ width: 390, height: 844 });
-    for (const route of ["/", "/calendar", "/patients", "/waiting-room", "/clinic-hours", "/appointments/new", "/patients/new"]) {
+    for (const route of ["/dashboard", "/calendar", "/patients", "/waiting-room", "/clinic-hours", "/appointments/new", "/patients/new"]) {
       await page.goto(route);
       await expect(page.locator("html")).toHaveAttribute("dir", directions[locale]);
       if (locale === "fr" && route === "/patients/new") await page.screenshot({ path: "test-results/identity-fr-mobile-patient-form.png", fullPage: true });
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     }
 
-    await page.goto("/");
+    await page.goto("/dashboard");
     await page.getByRole("button", { name: locale === "ar" ? "فتح قائمة التنقل" : locale === "fr" ? "Ouvrir le menu de navigation" : "Open navigation menu" }).click();
     const mobileDrawer = page.getByRole("dialog", { name: locale === "ar" ? "التنقل" : "Navigation" });
     await page.waitForTimeout(220);
@@ -128,7 +128,7 @@ test("Arabic routes stay RTL and overflow-free across desktop, tablet, mobile, a
     { width: 900, height: 1000 },
     { width: 390, height: 844 },
   ];
-  const routes = ["/", "/calendar", "/patients", "/patients/new", "/appointments/new", "/waiting-room", "/clinic-hours"];
+  const routes = ["/dashboard", "/calendar", "/patients", "/patients/new", "/appointments/new", "/waiting-room", "/clinic-hours"];
 
   for (const viewport of viewports) {
     await page.setViewportSize(viewport);
@@ -141,7 +141,7 @@ test("Arabic routes stay RTL and overflow-free across desktop, tablet, mobile, a
   }
 
   await page.setViewportSize({ width: 900, height: 1000 });
-  await page.goto("/");
+  await page.goto("/dashboard");
   await page.getByRole("button", { name: "فتح التخصيص" }).click();
   const customizer = page.getByRole("dialog");
   await expect(customizer.locator(".customizer-panel")).toHaveCSS("background-color", "rgb(25, 37, 31)");
@@ -150,7 +150,7 @@ test("Arabic routes stay RTL and overflow-free across desktop, tablet, mobile, a
   await page.keyboard.press("Escape");
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await page.goto("/dashboard");
   await page.screenshot({ path: "test-results/rtl-ar-dark-mobile-dashboard.png", fullPage: true });
   await page.getByRole("button", { name: "فتح قائمة التنقل" }).click();
   const drawer = page.getByRole("dialog", { name: "التنقل" });
@@ -172,7 +172,7 @@ test("French LTR typography and surfaces remain readable in dark theme at each v
   ];
   for (const viewport of viewports) {
     await page.setViewportSize(viewport);
-    for (const route of ["/", "/calendar", "/patients/new", "/waiting-room", "/clinic-hours"]) {
+    for (const route of ["/dashboard", "/calendar", "/patients/new", "/waiting-room", "/clinic-hours"]) {
       await page.goto(route);
       await expect(page.locator("html")).toHaveAttribute("lang", "fr");
       await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
@@ -181,7 +181,7 @@ test("French LTR typography and surfaces remain readable in dark theme at each v
     }
   }
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto("/");
+  await page.goto("/dashboard");
   await page.screenshot({ path: "test-results/identity-fr-dark-desktop-dashboard.png", fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/patients/new");

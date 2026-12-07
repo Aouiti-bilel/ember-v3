@@ -36,7 +36,7 @@ export function SignUpForm() {
 
     setPending(true);
     try {
-      const result = await authClient.signUp.email({ name, email, password, callbackURL: "/" });
+      const result = await authClient.signUp.email({ name, email, password, callbackURL: "/dashboard" });
       if (result.error) {
         if (result.error.status === 429) {
           setFeedback(t("Too many registration attempts. Wait a moment and try again."));
@@ -49,7 +49,7 @@ export function SignUpForm() {
       }
 
       form.reset();
-      router.replace("/");
+      router.replace("/dashboard");
       router.refresh();
     } catch {
       setFeedback(t("Sign-up is temporarily unavailable. Please try again."));

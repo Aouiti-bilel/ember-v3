@@ -11,20 +11,20 @@ import { useLocale } from "@/i18n/locale-provider";
 import { translate } from "@/i18n/messages";
 
 const primaryItems = [
-  { href: "/", label: "Dashboard", icon: "dashboard" },
+  { href: "/dashboard", label: "Dashboard", icon: "dashboard" },
   { href: "/calendar", label: "Calendar", icon: "calendar" },
   { href: "/patients", label: "Patients", icon: "people" },
   { href: "/waiting-room", label: "Waiting Room", icon: "clock" },
 ] as const;
 
 function isActiveRoute(pathname: string, href: string) {
-  if (href === "/") return pathname === "/";
+  if (href === "/dashboard") return pathname === "/dashboard";
   if (href === "/calendar") return pathname === "/calendar" || pathname === "/appointments" || pathname.startsWith("/appointments/");
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 function currentPageContext(pathname: string) {
-  if (pathname === "/") return "Dashboard";
+  if (pathname === "/dashboard") return "Dashboard";
   if (pathname === "/calendar" || pathname === "/appointments") return "Calendar";
   if (pathname === "/appointments/new") return "New appointment";
   if (pathname.startsWith("/appointments/") && pathname.endsWith("/edit")) return "Edit appointment";
@@ -135,7 +135,7 @@ export function PrimaryNavigation({ children }: { children: ReactNode }) {
   return (
     <>
       <aside className="app-sidebar" aria-label={translate(locale, "Ember application sidebar")}>
-        <Link className="app-brand" href="/" aria-label={translate(locale, "Ember dashboard")}>
+        <Link className="app-brand" href="/dashboard" aria-label={translate(locale, "Ember dashboard")}>
           <span className="app-brand-mark" aria-hidden="true">+</span>
           <span className="app-brand-name">ember</span>
         </Link>
@@ -151,7 +151,7 @@ export function PrimaryNavigation({ children }: { children: ReactNode }) {
           <button className="mobile-drawer-backdrop" type="button" aria-hidden="true" tabIndex={-1} onClick={() => setMobileOpen(false)} />
           <aside className="mobile-navigation-drawer" id="mobile-navigation-drawer" ref={drawerRef} role="dialog" aria-modal="true" aria-labelledby="mobile-drawer-title">
             <header className="mobile-drawer-header">
-              <Link className="app-brand" href="/" aria-label={translate(locale, "Ember dashboard")} onClick={closeAfterNavigation}>
+              <Link className="app-brand" href="/dashboard" aria-label={translate(locale, "Ember dashboard")} onClick={closeAfterNavigation}>
                 <span className="app-brand-mark" aria-hidden="true">+</span>
                 <span className="app-brand-name">ember</span>
               </Link>

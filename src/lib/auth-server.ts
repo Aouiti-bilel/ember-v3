@@ -15,5 +15,5 @@ export async function requireAuthenticatedSession() {
 }
 
 export async function redirectAuthenticatedUserFromSignIn() {
-  if (await getRequestSession()) redirect("/");
+  if (await getRequestSession()) redirect("/dashboard");
 }

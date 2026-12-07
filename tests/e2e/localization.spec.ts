@@ -46,7 +46,7 @@ test("appointment picker stays compact at desktop and mobile widths in French an
 
 test("major application routes render with each supported locale", async ({ page, context, baseURL }) => {
   const routes = [
-    ["/", { en: "Dashboard", fr: "Tableau de bord", ar: "لوحة التحكم" }],
+    ["/dashboard", { en: "Dashboard", fr: "Tableau de bord", ar: "لوحة التحكم" }],
     ["/calendar", { en: "Calendar", fr: "Calendrier", ar: "التقويم" }],
     ["/patients", { en: "Patients", fr: "Patients", ar: "المرضى" }],
     ["/waiting-room", { en: "Waiting Room", fr: "Salle d’attente", ar: "غرفة الانتظار" }],
@@ -59,8 +59,23 @@ test("major application routes render with each supported locale", async ({ page
     fr: "Ember | Tableau de bord du cabinet",
     ar: "Ember | لوحة تحكم العيادة",
   };
+  const landingTitles = {
+    en: "Ember — A connected digital home for modern care",
+    fr: "Ember — Un espace numérique connecté pour les soins",
+    ar: "Ember — مساحة رقمية مترابطة للرعاية الحديثة",
+  };
+  const landingHeadings = {
+    en: "Your practice deserves a digital presence as thoughtful as your care.",
+    fr: "Votre cabinet mérite une présence numérique aussi soignée que vos soins.",
+    ar: "تستحق عيادتك حضوراً رقمياً يعبّر عن عنايتك بالمرضى.",
+  };
   for (const locale of ["en", "fr", "ar"] as const) {
     await context.addCookies([{ name: "ember-v3-locale", value: locale, url: baseURL! }]);
+    await page.goto("/");
+    await expect(page).toHaveTitle(landingTitles[locale]);
+    await expect(page.getByRole("heading", { level: 1, name: landingHeadings[locale] })).toBeVisible();
+    await expect(page.locator(".app-sidebar")).toHaveCount(0);
+    await expect(page.getByRole("link", { name: locale === "fr" ? "Rejoindre Ember" : locale === "ar" ? "انضم إلى Ember" : "Join Ember" }).first()).toHaveAttribute("href", "/sign-up");
     for (const [route, contextLabel] of routes) {
       await page.goto(route);
       await expect(page.locator("html")).toHaveAttribute("lang", locale);
@@ -140,7 +155,7 @@ test("major application routes render with each supported locale", async ({ page
 });
 
 test("language preference updates document metadata and persists in a browser cookie", async ({ page, context }) => {
-  await page.goto("/");
+  await page.goto("/dashboard");
 
   const root = page.locator("html");
   await expect(root).toHaveAttribute("lang", "en");

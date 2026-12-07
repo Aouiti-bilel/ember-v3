@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const destinations = [
-  { path: "/", label: "Dashboard", context: "Dashboard" },
+  { path: "/dashboard", label: "Dashboard", context: "Dashboard" },
   { path: "/calendar", label: "Calendar", context: "Calendar" },
   { path: "/appointments", label: "Calendar", context: "Calendar", expectedPath: "/calendar" },
   { path: "/appointments/new", label: "Calendar", context: "New appointment" },
@@ -13,7 +13,7 @@ const destinations = [
 
 test("sidebar adapts across desktop and tablet while retaining route states", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto("/");
+  await page.goto("/dashboard");
   const sidebar = page.getByRole("complementary", { name: "Ember application sidebar" });
   const pageContext = page.locator(".app-page-context");
   await expect(pageContext).toHaveText("Dashboard");
@@ -32,7 +32,7 @@ test("sidebar adapts across desktop and tablet while retaining route states", as
   }
 
   await page.setViewportSize({ width: 900, height: 1000 });
-  await page.goto("/");
+  await page.goto("/dashboard");
   await expect(sidebar).toHaveCSS("width", "72px");
   await expect(page.locator(".app-main")).toHaveCSS("width", "828px");
   await expect(page.getByRole("button", { name: "Open navigation menu" })).toBeHidden();
@@ -57,7 +57,7 @@ test("sidebar adapts across desktop and tablet while retaining route states", as
 
 test("mobile navigation drawer supports keyboard, focus return, scroll lock, and route selection", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await page.goto("/dashboard");
   await page.screenshot({ path: "test-results/navigation-mobile.png", fullPage: true });
 
   const sidebar = page.getByRole("complementary", { name: "Ember application sidebar" });
@@ -111,7 +111,7 @@ test("mobile navigation drawer supports keyboard, focus return, scroll lock, and
   await expect(reopenedDrawer).toHaveCount(0);
   await expect(menuButton).toBeFocused();
 
-  for (const route of destinations.filter((item) => ["/", "/calendar", "/patients", "/waiting-room", "/clinic-hours"].includes(item.path))) {
+  for (const route of destinations.filter((item) => ["/dashboard", "/calendar", "/patients", "/waiting-room", "/clinic-hours"].includes(item.path))) {
     await page.goto(route.path);
     await expect(pageContext).toHaveText(route.context);
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

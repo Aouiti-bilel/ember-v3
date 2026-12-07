@@ -31,7 +31,7 @@ export function SignInForm() {
         return;
       }
       form.reset();
-      router.replace("/");
+      router.replace("/dashboard");
       router.refresh();
     } catch {
       setFeedback(t("Sign-in is temporarily unavailable. Please try again."));

@@ -72,7 +72,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const now = new Date();
 
   return <main className="patient-page calendar-page">
-    <header className="patient-page-header"><Link href="/" className="patient-back"><span className="directional-arrow" aria-hidden="true">←</span>{t("Dashboard")}</Link><span className="patient-eyebrow">{t("Schedule")}</span><h1>{t("Appointments calendar")}</h1><p>{t("Appointments use configurable durations and Africa/Tunis time.")}</p></header>
+    <header className="patient-page-header"><Link href="/dashboard" className="patient-back"><span className="directional-arrow" aria-hidden="true">←</span>{t("Dashboard")}</Link><span className="patient-eyebrow">{t("Schedule")}</span><h1>{t("Appointments calendar")}</h1><p>{t("Appointments use configurable durations and Africa/Tunis time.")}</p></header>
     <div className="calendar-toolbar">
       <nav className="calendar-view-switch" aria-label={t("Calendar view")}>
         <Link aria-current={view === "month" ? "page" : undefined} href={`/calendar?view=month&date=${selected}`}>{t("Month")}</Link>
