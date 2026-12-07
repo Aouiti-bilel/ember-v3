@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AppointmentType } from "@/generated/prisma/enums";
 import { AppointmentForm } from "../appointment-form";
 import { createAppointmentAction } from "../actions";
 import { prisma } from "@/lib/prisma";
@@ -10,7 +11,7 @@ import { instantToLocalDateTime, localDateTimeToInstant } from "@/lib/appointmen
 
 export const dynamic = "force-dynamic";
 
-export default async function NewAppointmentPage({ searchParams }: { searchParams: Promise<{ date?: string }> }) {
+export default async function NewAppointmentPage({ searchParams }: { searchParams: Promise<{ date?: string; time?: string }> }) {
   await requireAuthenticatedSession();
   const locale = await getRequestLocale();
   const t = (text: string) => translate(locale, text);
@@ -26,5 +27,7 @@ export default async function NewAppointmentPage({ searchParams }: { searchParam
     prisma.clinicSettings.findUnique({ where: { id: "clinic" } }),
   ]);
   const durationMinutes = settings?.appointmentDurationMinutes ?? 30;
-  return <main className="patient-page booking-page"><header className="patient-page-header"><Link href="/calendar" className="patient-back"><span className="directional-arrow" aria-hidden="true">←</span>{t("Calendar")}</Link><span className="patient-eyebrow">{t("Schedule")}</span><h1>{t("New appointment")}</h1><p>{t("Book an appointment for an active patient.")}</p></header><form id="appointment-date-filter" action="/appointments/new" className="calendar-date-filter"><label>{t("Choose date")}<input type="date" name="date" dir="ltr" defaultValue={dateKey} /></label><button className="button button-secondary" type="submit">{t("Show slots")}</button></form><section className="patient-form-card booking-form-card"><AppointmentForm action={createAppointmentAction} patients={patients} hoursConfigured={openDays > 0 || availability.slots.length > 0} hasAvailableSlots={availability.slots.some((slot) => slot.status === "available")} durationMinutes={durationMinutes} slots={availability.slots} now={new Date().toISOString()} /></section></main>;
+  const selectedSlot = availability.slots.find((slot) => slot.dateTime === query.time && slot.status === "available");
+  const initial = selectedSlot ? { patientId: "", dateTime: selectedSlot.dateTime, type: AppointmentType.CONSULTATION, notes: null } : undefined;
+  return <main className="patient-page booking-page"><header className="patient-page-header"><Link href="/calendar" className="patient-back"><span className="directional-arrow" aria-hidden="true">←</span>{t("Calendar")}</Link><span className="patient-eyebrow">{t("Schedule")}</span><h1>{t("New appointment")}</h1><p>{t("Book an appointment for an active patient.")}</p></header><form id="appointment-date-filter" action="/appointments/new" className="calendar-date-filter"><label>{t("Choose date")}<input type="date" name="date" dir="ltr" defaultValue={dateKey} /></label><button className="button button-secondary" type="submit">{t("Show slots")}</button></form><section className="patient-form-card booking-form-card"><AppointmentForm action={createAppointmentAction} patients={patients} initial={initial} hoursConfigured={openDays > 0 || availability.slots.length > 0} hasAvailableSlots={availability.slots.some((slot) => slot.status === "available")} durationMinutes={durationMinutes} slots={availability.slots} now={new Date().toISOString()} /></section></main>;
 }

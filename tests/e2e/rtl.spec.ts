@@ -39,6 +39,16 @@ test("locale direction mirrors shell, calendar, navigation drawer, and Customize
     const firstWeekDay = page.locator(".calendar-week .calendar-day time").first();
     const firstWeekdayNumber = await firstWeekDay.evaluate((element) => new Date(`${element.getAttribute("datetime")}T00:00:00Z`).getUTCDay());
     expect(firstWeekdayNumber).toBe(rtl ? 0 : 1);
+    for (const width of [1920, 1366, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/calendar?view=day&date=2026-12-07");
+      await expect(page.locator(".calendar-day-view")).toBeVisible();
+      await expect(page.locator(".calendar-timeline-panel")).toBeVisible();
+      await expect(page.locator(".calendar-availability-panel")).toBeVisible();
+      await expect(page.locator('.calendar-view-switch a[aria-current="page"]')).toHaveText(locale === "ar" ? "يوم" : locale === "fr" ? "Jour" : "Day");
+      await expect(page.locator(".calendar-actions > a").first()).toHaveAttribute("href", /view=day/);
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    }
     await page.goto("/calendar");
     const previousArrowTransform = await page.locator(".calendar-actions > a").first().evaluate((element) => getComputedStyle(element).transform);
     expect(previousArrowTransform).toBe(rtl ? "matrix(-1, 0, 0, 1, 0, 0)" : "none");
