@@ -1,5 +1,31 @@
 import { expect, test } from "@playwright/test";
 
+test("patient directory search resets pagination and adapts to French and Arabic screen sizes", async ({ page, context, baseURL }) => {
+  for (const locale of ["fr", "ar"] as const) {
+    await context.addCookies([{ name: "ember-v3-locale", value: locale, url: baseURL! }]);
+    for (const width of [1920, 1366, 390]) {
+      await page.setViewportSize({ width, height: 950 });
+      await page.goto("/patients?page=3&status=active&pageSize=10");
+      await expect(page.locator(".patients-directory-page")).toBeVisible();
+      await expect(page.locator(".patient-metrics")).toBeVisible();
+      await expect(page.locator(".patient-search-form")).toBeVisible();
+      await expect(page.locator("html")).toHaveAttribute("lang", locale);
+      await expect(page.locator("html")).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr");
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      if (width <= 1100) {
+        await expect(page.locator(".patient-directory-cards")).toBeVisible();
+        await expect(page.locator(".patient-directory-table-wrap")).toBeHidden();
+      } else {
+        await expect(page.locator(".patient-directory-table-wrap")).toBeVisible();
+      }
+      await page.getByLabel(locale === "fr" ? "Rechercher des patients" : "البحث عن المرضى").fill(`zz-no-patient-${locale}`);
+      await expect(page).toHaveURL(/q=zz-no-patient/);
+      await expect(page).not.toHaveURL(/page=3/);
+      await expect(page.getByRole("heading", { name: locale === "fr" ? "Aucun patient ne correspond à ces filtres" : "لا يوجد مرضى يطابقون عوامل التصفية" })).toBeVisible();
+    }
+  }
+});
+
 test("appointment picker stays compact at desktop and mobile widths in French and Arabic", async ({ page, context, baseURL }) => {
   for (const locale of ["fr", "ar"] as const) {
     await context.addCookies([{ name: "ember-v3-locale", value: locale, url: baseURL! }]);
