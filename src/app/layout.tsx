@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import "./globals.css";
+import "./landing.css";
 import { AppShell } from "./app-shell";
 import { CUSTOMIZER_BOOTSTRAP_SCRIPT } from "./customizer-settings";
 import { getTextDirection } from "@/i18n/config";
