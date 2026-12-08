@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Prévisualisation autonome de la direction patient vers cabinet pour Ember.">
+  <title>Ember — du côté patient au côté cabinet</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="preview.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="floating-nav" aria-label="Navigation de prévisualisation">
+      <a class="brand" href="#top" aria-label="Ember, début de la prévisualisation"><span class="brand-mark" aria-hidden="true">✳</span><span>ember</span></a>
+      <nav class="nav-links" aria-label="Sections"><a href="#patient">Côté patient</a><a href="#cabinet">Côté cabinet</a><a href="#intention">Notre intention</a></nav>
+      <a class="nav-cta" href="#intention">Découvrir Ember <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <section class="intro" id="top">
+      <p class="eyebrow"><span></span>Une présence en ligne, un espace de travail</p>
+      <h1>Votre cabinet, bien présenté.<br><em>Votre quotidien, mieux organisé.</em></h1>
+      <p class="intro-copy">Ember réunit une vitrine accueillante pour les patients et un espace privé pour la gestion quotidienne du cabinet.</p>
+    </section>
+
+    <section class="ecosystem" aria-label="Deux expériences au sein de l’écosystème Ember">
+      <article class="experience patient" id="patient">
+        <header class="experience-heading">
+          <div><span class="step">01</span><h2>Le cabinet côté patient</h2></div>
+          <span class="status status-concept">Illustration · identité fictive</span>
+        </header>
+        <div class="browser site-browser">
+          <div class="browser-bar"><span class="browser-dots"><i></i><i></i><i></i></span><span class="address">cabinet-medical.fr</span><span class="secure">●</span></div>
+          <div class="site-nav">
+            <div class="clinic-brand"><span class="clinic-symbol" aria-hidden="true">+</span><span><b>Dr Amel Ben Salem</b><small>Dermatologie · Tunis</small></span></div>
+            <nav class="clinic-links" aria-label="Exemple de navigation patient"><span>Le cabinet</span><span>Consultations</span><span>Informations pratiques</span></nav>
+            <span class="site-contact">Le cabinet</span>
+          </div>
+          <div class="site-hero">
+            <div class="site-copy">
+              <p class="site-kicker">UN ACCOMPAGNEMENT ATTENTIF</p>
+              <h3>Prendre soin de votre peau, en confiance.</h3>
+              <p>Un exemple de présentation pour aider les patients à découvrir le cabinet et son approche.</p>
+              <span class="site-link">Découvrir le cabinet <span aria-hidden="true">↗</span></span>
+            </div>
+            <div class="site-photo"><img src="assets/specialty-derma-v2.webp" alt="Photographie illustrative d’un soin dermatologique"></div>
+            <span class="photo-credit">Photographie d’illustration</span>
+          </div>
+          <div class="site-details" aria-label="Exemples de rubriques du site">
+            <div><span class="detail-icon">01</span><span><b>Le cabinet</b><small>Une première présentation</small></span></div>
+            <div><span class="detail-icon">02</span><span><b>Les consultations</b><small>Les informations utiles</small></span></div>
+            <div><span class="detail-icon">03</span><span><b>Nous trouver</b><small>Les coordonnées du cabinet</small></span></div>
+          </div>
+          <div class="browser-caption"><span>Aperçu de site cabinet</span><b>Nom et textes fictifs · identité à personnaliser</b></div>
+        </div>
+        <p class="experience-note"><b>Pour le patient</b> — une première découverte plus claire du cabinet, de son identité et de ses informations.</p>
+      </article>
+
+      <div class="ecosystem-bridge" aria-label="Une même identité Ember, deux espaces">
+        <span class="bridge-rule"></span><span class="bridge-label"><i aria-hidden="true">✳</i> Une même identité Ember <small>Deux espaces, deux usages</small></span><span class="bridge-rule"></span>
+      </div>
+
+      <article class="experience practice" id="cabinet">
+        <header class="experience-heading">
+          <div><span class="step">02</span><h2>L’espace côté cabinet</h2></div>
+          <span class="status status-real">Capture réelle · interface française</span>
+        </header>
+        <div class="browser dashboard-browser">
+          <div class="dashboard-bar"><span class="dashboard-brand"><span class="brand-mark" aria-hidden="true">✳</span><b>ember</b><i>·</i> Espace cabinet</span><span class="real-label">Interface réelle</span></div>
+          <figure class="dashboard-crop"><picture><source media="(max-width: 600px)" srcset="assets/dashboard-fr-mobile-excerpt.png"><img src="assets/dashboard-fr-desktop-excerpt.png" alt="Extrait fidèle de l’interface réelle Ember en français : accueil, quatre indicateurs et graphiques du tableau de bord"></picture></figure>
+          <div class="dashboard-controls"><span class="crop-label">Extrait fidèle de l’interface réelle Ember</span><button class="open-capture" type="button" data-open-capture>Voir la capture complète <span aria-hidden="true">↗</span></button></div>
+          <p class="data-note"><span aria-hidden="true">i</span> Recadrage adapté au format. La capture complète, avec ses données de test, reste consultable.</p>
+        </div>
+        <p class="experience-note"><b>Pour l’équipe</b> — accueil, indicateurs et graphiques tels qu’ils apparaissent dans l’interface. Le recadrage mobile provient d’une capture tablette, pas d’une capture de l’application mobile.</p>
+      </article>
+    </section>
+
+    <section class="intent" id="intention">
+      <p class="eyebrow"><span></span>Une seule identité, deux points de vue</p>
+      <p>La vitrine patient est une <b>direction visuelle illustrative</b>. Le tableau de bord est une <b>capture authentique</b> de l’application Ember. La continuité exprime une même vision du cabinet, sans suggérer de synchronisation ou de fonction non démontrée.</p>
+    </section>
+    <footer class="footer"><span class="brand"><span class="brand-mark" aria-hidden="true">✳</span><span>ember</span></span><span>Prévisualisation de design · Français</span><span>Non intégrée à la landing page</span></footer>
+  </main>
+
+  <dialog class="capture-dialog" data-capture-dialog aria-labelledby="dialog-title">
+    <div class="dialog-top"><div><p class="eyebrow">Capture produit · Ember</p><h2 id="dialog-title">Tableau de bord réel</h2></div><button type="button" class="close-dialog" data-close-capture aria-label="Fermer la capture">×</button></div>
+    <p class="dialog-note">Interface réelle en français. Données fictives de test visibles dans cette capture complète.</p>
+    <picture class="full-capture"><source media="(max-width: 600px)" srcset="assets/dashboard-fr-tablet-full.png"><img src="assets/dashboard-fr-desktop-full.png" alt="Capture complète réelle du tableau de bord Ember en français, avec des données de test visibles"></picture>
+  </dialog>
+</body>
+</html>
