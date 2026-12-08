@@ -1545,3 +1545,20 @@ html[data-theme="dark"] .patient-loading-table { background: linear-gradient(90d
   .theme-option { padding: 7px; }
   .theme-preview { height: 49px; }
 }
+
+@media (max-width: 900px) {
+  .landing-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .landing-hero-copy {
+    max-width: 720px;
+  }
+
+  .landing-hero-visual {
+    width: min(100%, 600px);
+    min-height: 480px;
+    margin-inline: auto;
+  }
+}

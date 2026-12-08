@@ -1,202 +1,285 @@
-import Link from "next/link";
-import type { LandingCopy } from "@/i18n/messages/landing";
-import { LandingLanguageSwitcher } from "./landing-language-switcher";
 
-function Mark({ className = "" }: { className?: string }) {
-  return <span className={`landing-mark ${className}`} aria-hidden="true">+</span>;
+import Link from "next/link";
+
+function Mark() {
+  return <span className="landing-mark" aria-hidden="true">✳</span>;
 }
 
 function Arrow() {
-  return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  );
 }
 
-function EcosystemIcon({ type }: { type: "website" | "patient" | "workspace" }) {
-  if (type === "website") return <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="5" width="24" height="22" rx="3" /><path d="M4 11h24M9 8h.01M13 8h.01M10 17h7M10 21h12" /></svg>;
-  if (type === "patient") return <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="16" cy="10" r="4" /><path d="M7 27v-2a9 9 0 0 1 18 0v2M16 17v7M12.5 20.5h7" /></svg>;
-  return <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="5" width="24" height="22" rx="3" /><path d="M4 12h24M11 5v22M16 17h8M16 21h5" /></svg>;
+function FeatureIcon({ type }: { type: "website" | "patients" | "workspace" }) {
+  if (type === "website") {
+    return (
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect x="3.5" y="5" width="25" height="22" rx="3" />
+        <path d="M3.5 11h25M9 8h.01M13 8h.01M9 16h8M9 20h13" />
+      </svg>
+    );
+  }
+
+  if (type === "patients") {
+    return (
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <circle cx="16" cy="10" r="4" />
+        <path d="M7 27v-2a9 9 0 0 1 18 0v2M16 17v7M12.5 20.5h7" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <rect x="4" y="5" width="24" height="22" rx="3" />
+      <path d="M4 12h24M11 12v15M16 18h8M16 22h5" />
+    </svg>
+  );
 }
 
-export function LandingPage({ copy }: { copy: LandingCopy }) {
+const features = [
+  {
+    number: "01",
+    type: "website" as const,
+    title: "Votre site professionnel",
+    description:
+      "Une présence en ligne à l'image de votre cabinet, avec les informations essentielles pour présenter votre activité et accueillir vos patients.",
+  },
+  {
+    number: "02",
+    type: "patients" as const,
+    title: "Une expérience simple pour vos patients",
+    description:
+      "Vos patients découvrent votre cabinet, consultent les informations utiles et accèdent à votre parcours de prise de rendez-vous.",
+  },
+  {
+    number: "03",
+    type: "workspace" as const,
+    title: "Votre espace de gestion",
+    description:
+      "Retrouvez vos rendez-vous, vos patients, votre calendrier et vos horaires de travail dans un seul espace.",
+  },
+];
+
+const steps = [
+  {
+    number: "01",
+    title: "Nous découvrons votre cabinet",
+    description: "Nous échangeons sur votre activité, vos besoins et votre manière de travailler.",
+  },
+  {
+    number: "02",
+    title: "Nous préparons votre démonstration",
+    description: "Nous adaptons une première expérience à votre spécialité et à votre identité.",
+  },
+  {
+    number: "03",
+    title: "Nous construisons votre solution",
+    description: "Votre site et votre espace de gestion sont configurés selon vos besoins.",
+  },
+  {
+    number: "04",
+    title: "Vous prenez votre place en ligne",
+    description: "Nous vous accompagnons dans la mise en place et le lancement de votre environnement Ember.",
+  },
+];
+
+export function LandingPage(_props: { copy?: unknown }) {
   return (
     <div className="landing-site">
-      <header className="landing-header">
-        <Link className="landing-brand" href="/" aria-label="Ember">
+      <header className="landing-header landing-header-rounded">
+        <Link className="landing-brand" href="/" aria-label="Ember, accueil">
           <Mark />
           <span className="landing-brand-word">ember</span>
-          <span className="landing-brand-line">{copy.brandLine}</span>
         </Link>
-        <nav className="landing-nav" aria-label={copy.navigationLabel}>
-          <a href="#ecosystem">{copy.navEcosystem}</a>
-          <a href="#for-doctors">{copy.navForPractices}</a>
-          <a href="#how-it-works">{copy.navHowItWorks}</a>
+
+        <nav className="landing-nav" aria-label="Navigation principale">
+          <a href="#ecosystem">La solution</a>
+          <a href="#doctors">Pour les médecins</a>
+          <a href="#approach">Notre approche</a>
         </nav>
+
         <div className="landing-header-actions">
-          <LandingLanguageSwitcher label={copy.languageLabel} />
-          <Link className="landing-sign-in" href="/sign-in">{copy.signIn}</Link>
-          <Link className="landing-button landing-button-small" href="/sign-up">{copy.join}<Arrow /></Link>
+          <Link className="landing-sign-in" href="/sign-in">Connexion</Link>
+          <Link className="landing-button landing-button-small" href="#contact">
+            Découvrir Ember <Arrow />
+          </Link>
         </div>
       </header>
 
-      <main id="main-content" className="landing-main" tabIndex={-1}>
-        <section className="landing-hero" aria-labelledby="landing-hero-title">
+      <main className="landing-main">
+        <section className="landing-hero">
           <div className="landing-hero-copy">
-            <p className="landing-eyebrow"><span />{copy.heroEyebrow}</p>
-            <h1 id="landing-hero-title">{copy.heroTitle}</h1>
-            <p className="landing-lead">{copy.heroBody}</p>
+            <p className="landing-eyebrow">
+              <span /> LE DIGITAL AU SERVICE DE VOTRE CABINET
+            </p>
+
+            <h1>
+              Votre cabinet mérite
+              <span> bien plus qu’un site web.</span>
+            </h1>
+
+            <p className="landing-lead">
+              Ember réunit votre site professionnel et la gestion de votre
+              cabinet dans un seul environnement numérique, pensé autour de
+              votre activité et de vos patients.
+            </p>
+
             <div className="landing-hero-actions">
-              <Link className="landing-button" href="/sign-up">{copy.heroPrimary}<Arrow /></Link>
-              <Link className="landing-text-link" href="/sign-up">{copy.heroSecondary}<Arrow /></Link>
+              <Link className="landing-button" href="#contact">
+                Découvrir notre approche <Arrow />
+              </Link>
+              <a className="landing-text-link" href="#ecosystem">
+                Explorer la solution <Arrow />
+              </a>
             </div>
-            <p className="landing-hero-footnote"><span aria-hidden="true">✳</span>{copy.heroFootnote}</p>
+
+            <p className="landing-hero-footnote">
+              <Mark />
+              Une solution conçue pour accompagner votre pratique.
+            </p>
           </div>
 
-          <div className="landing-hero-visual" aria-hidden="true">
-            <div className="landing-orbit landing-orbit-one" />
-            <div className="landing-orbit landing-orbit-two" />
-            <div className="landing-sun" />
-            <div className="landing-art-caption"><span>{copy.previewLabel}</span><i /></div>
-            <div className="landing-website-preview">
-              <div className="landing-preview-top"><span className="landing-preview-symbol">✳</span><span>{copy.previewWebsite}</span><span className="landing-preview-menu">···</span></div>
-              <div className="landing-preview-rule" />
-              <div className="landing-preview-content">
-                <div className="landing-preview-copy">
-                  <span className="landing-preview-kicker">{copy.previewWelcome}</span>
-                  <strong>{copy.previewCare}</strong>
-                  <span className="landing-preview-action">{copy.heroPrimary}<Arrow /></span>
-                </div>
-                <div className="landing-portrait" aria-hidden="true"><span /><i /><b /></div>
+          <div className="landing-hero-visual" aria-label="Illustration de l'écosystème Ember">
+            <div className="landing-hero-panel">
+              <div className="landing-hero-panel-top">
+                <span><Mark /> ember</span>
+                <span>VOTRE CABINET, CONNECTÉ</span>
               </div>
-              <div className="landing-preview-foot"><span>{copy.previewPatient}</span><span>{copy.previewAppointment}</span></div>
-            </div>
-            <div className="landing-dashboard-preview">
-              <div className="landing-dash-top"><Mark /><span>{copy.previewDashboard}</span><i /></div>
-              <div className="landing-dash-body">
-                <aside><b /><b /><b /><b /></aside>
-                <div className="landing-dash-main">
-                  <span className="landing-dash-label">{copy.previewSchedule}</span>
-                  <strong>{copy.previewReady}</strong>
-                  <div className="landing-dash-line landing-dash-line-wide" />
-                  <div className="landing-dash-row"><span className="landing-dash-dot" /><i /><small>{copy.previewConfirmed}</small></div>
-                  <div className="landing-dash-row"><span className="landing-dash-dot landing-dash-dot-bronze" /><i /><small>{copy.previewPending}</small></div>
-                  <div className="landing-dash-bottom"><span>{copy.previewNext}</span><b>09:30</b></div>
+
+              <div className="landing-hero-panel-content">
+                <p>UN SEUL ENVIRONNEMENT</p>
+                <h2>Votre activité.<br />En harmonie.</h2>
+                <div className="landing-hero-lines">
+                  <span />
+                  <span />
                 </div>
               </div>
+
+              <div className="landing-hero-panel-bottom">
+                <span>01 — SITE PROFESSIONNEL</span>
+                <span>02 — ESPACE DE GESTION</span>
+              </div>
             </div>
-            <div className="landing-art-stamp"><Mark /><span>EMBER<br />CARE, CONNECTED</span></div>
+
+            <div className="landing-floating-card landing-floating-card-one">
+              <span className="landing-floating-icon"><FeatureIcon type="website" /></span>
+              <span><b>Votre site</b><small>Votre présence en ligne</small></span>
+            </div>
+
+            <div className="landing-floating-card landing-floating-card-two">
+              <span className="landing-floating-icon"><FeatureIcon type="workspace" /></span>
+              <span><b>Votre espace</b><small>Votre cabinet au quotidien</small></span>
+            </div>
+
+            <span className="landing-hero-decoration" aria-hidden="true">✳</span>
           </div>
         </section>
 
-        <div className="landing-ribbon" aria-hidden="true"><span>EMBER</span><i /><span>CARE</span><i /><span>CONNECTION</span><i /><span>EMBER</span><i /><span>CARE</span><i /><span>CONNECTION</span></div>
+        <section className="landing-intro" id="ecosystem">
+          <p className="landing-eyebrow">L'ÉCOSYSTÈME EMBER</p>
+          <h2>
+            Tout ce dont votre cabinet a besoin.
+            <span> Réuni au même endroit.</span>
+          </h2>
+          <p>
+            Votre présence professionnelle et votre organisation quotidienne
+            ne devraient pas fonctionner séparément. Ember les rassemble dans
+            une expérience cohérente, du premier contact avec un patient
+            jusqu'à la gestion de vos rendez-vous.
+          </p>
+        </section>
 
-        <section className="landing-section landing-ecosystem" id="ecosystem" aria-labelledby="ecosystem-title">
-          <div className="landing-section-intro">
-            <p className="landing-eyebrow">{copy.ecosystemEyebrow}</p>
-            <h2 id="ecosystem-title">{copy.ecosystemTitle}</h2>
-            <p>{copy.ecosystemBody}</p>
+        <section className="landing-features">
+          {features.map((feature) => (
+            <article className="landing-feature-card" key={feature.number}>
+              <div className="landing-feature-top">
+                <span>{feature.number}</span>
+                <FeatureIcon type={feature.type} />
+              </div>
+              <h3>{feature.title}</h3>
+              <p>{feature.description}</p>
+              <span className="landing-feature-line" />
+            </article>
+          ))}
+        </section>
+
+        <section className="landing-doctors" id="doctors">
+          <div className="landing-doctors-heading">
+            <p className="landing-eyebrow">PENSÉ POUR LES PROFESSIONNELS DE SANTÉ</p>
+            <h2>Vous vous concentrez sur vos patients. Ember accompagne votre organisation.</h2>
           </div>
-          <div className="landing-ecosystem-list">
-            {([
-              ["01", "website", copy.websiteTitle, copy.websiteBody],
-              ["02", "patient", copy.patientTitle, copy.patientBody],
-              ["03", "workspace", copy.workspaceTitle, copy.workspaceBody],
-            ] as const).map(([number, type, title, body]) => (
-              <article className="landing-ecosystem-item" key={number}>
-                <div className="landing-ecosystem-item-top"><span>{number}</span><EcosystemIcon type={type} /></div>
-                <h3>{title}</h3>
-                <p>{body}</p>
+
+          <div className="landing-doctors-content">
+            <p>
+              Chaque cabinet a son identité, ses habitudes et ses besoins.
+              C'est pourquoi Ember ne se limite pas à proposer un outil
+              standard : nous préparons un environnement adapté à votre
+              pratique.
+            </p>
+
+            <ul className="landing-check-list">
+              <li><span>✳</span> Une identité numérique qui vous ressemble.</li>
+              <li><span>✳</span> Une organisation plus claire de vos rendez-vous.</li>
+              <li><span>✳</span> Un espace de travail accessible à votre équipe.</li>
+              <li><span>✳</span> Un accompagnement pour la mise en place.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section className="landing-approach" id="approach">
+          <div className="landing-approach-heading">
+            <p className="landing-eyebrow">NOTRE APPROCHE</p>
+            <h2>De votre première idée à votre solution.</h2>
+            <p>
+              Nous avançons avec vous, étape par étape, pour construire un
+              environnement numérique qui correspond réellement à votre cabinet.
+            </p>
+          </div>
+
+          <div className="landing-steps">
+            {steps.map((step) => (
+              <article className="landing-step" key={step.number}>
+                <span className="landing-step-number">{step.number}</span>
+                <div>
+                  <h3>{step.title}</h3>
+                  <p>{step.description}</p>
+                </div>
               </article>
             ))}
           </div>
         </section>
 
-        <section className="landing-audience landing-audience-doctors" id="for-doctors" aria-labelledby="doctors-title">
-          <div className="landing-audience-copy">
-            <p className="landing-eyebrow">{copy.doctorsEyebrow}</p>
-            <h2 id="doctors-title">{copy.doctorsTitle}</h2>
-            <p className="landing-audience-body">{copy.doctorsBody}</p>
-            <ul className="landing-check-list">
-              <li><span>01</span>{copy.doctorsPointOne}</li>
-              <li><span>02</span>{copy.doctorsPointTwo}</li>
-              <li><span>03</span>{copy.doctorsPointThree}</li>
-            </ul>
-          </div>
-          <div className="landing-practice-visual" aria-hidden="true">
-            <div className="landing-practice-note"><span>EMBER / PRACTICE</span><Mark /></div>
-            <div className="landing-practice-arch"><div className="landing-arch-sun" /><div className="landing-arch-cross">+</div><div className="landing-arch-line" /></div>
-            <div className="landing-practice-foot"><span>THE PRACTICE, IN ITS ELEMENT</span><b>01—03</b></div>
-          </div>
-        </section>
-
-        <section className="landing-audience landing-audience-patients" id="for-patients" aria-labelledby="patients-title">
-          <div className="landing-patient-visual" aria-hidden="true">
-            <div className="landing-patient-paper">
-              <span className="landing-paper-kicker">EMBER / YOUR CLINIC</span>
-              <div className="landing-paper-emblem"><Mark /></div>
-              <span className="landing-paper-line" /><span className="landing-paper-line landing-paper-line-short" />
-              <span className="landing-paper-button" />
-              <div className="landing-paper-orbit" />
-            </div>
-            <span className="landing-patient-caption">A CLEARER WAY IN</span>
-          </div>
-          <div className="landing-audience-copy">
-            <p className="landing-eyebrow">{copy.patientsEyebrow}</p>
-            <h2 id="patients-title">{copy.patientsTitle}</h2>
-            <p className="landing-audience-body">{copy.patientsBody}</p>
-            <p className="landing-patient-note"><span>✳</span>{copy.patientNote}</p>
-          </div>
-        </section>
-
-        <section className="landing-process" id="how-it-works" aria-labelledby="process-title">
-          <div className="landing-process-heading">
-            <p className="landing-eyebrow">{copy.processEyebrow}</p>
-            <h2 id="process-title">{copy.processTitle}</h2>
-            <p>{copy.processBody}</p>
-          </div>
-          <ol className="landing-steps">
-            {[
-              [copy.stepOneTitle, copy.stepOneBody],
-              [copy.stepTwoTitle, copy.stepTwoBody],
-              [copy.stepThreeTitle, copy.stepThreeBody],
-              [copy.stepFourTitle, copy.stepFourBody],
-            ].map(([title, body], index) => (
-              <li className="landing-step" key={title}>
-                <span className="landing-step-number">0{index + 1}</span>
-                <div><h3>{title}</h3><p>{body}</p></div>
-                {index < 3 && <span className="landing-step-connector" aria-hidden="true" />}
-              </li>
-            ))}
-          </ol>
-          <Link className="landing-process-cta" href="/sign-up">{copy.heroSecondary}<Arrow /></Link>
-        </section>
-
-        <section className="landing-demo" aria-labelledby="demo-title">
-          <div className="landing-demo-copy">
-            <p className="landing-eyebrow">{copy.demoEyebrow}</p>
-            <h2 id="demo-title">{copy.demoTitle}</h2>
-            <p>{copy.demoBody}</p>
-            <div className="landing-demo-signoff"><span /><span>{copy.demoNote}</span></div>
-          </div>
-          <div className="landing-demo-composition" aria-hidden="true">
-            <div className="landing-demo-ring landing-demo-ring-one" /><div className="landing-demo-ring landing-demo-ring-two" />
-            <div className="landing-demo-card landing-demo-card-back"><span>EMBER / WEBSITE</span><b>01</b><i /><i /><i /></div>
-            <div className="landing-demo-card landing-demo-card-front"><span>EMBER / WORKSPACE</span><div><Mark /><b>02</b></div><i /><i /><i /><i /></div>
-            <span className="landing-demo-seal">MADE<br />FOR YOU</span>
-          </div>
-        </section>
-
-        <section className="landing-final-cta" aria-labelledby="final-title">
-          <div className="landing-final-orb" aria-hidden="true" />
-          <p className="landing-eyebrow">{copy.finalEyebrow}</p>
-          <h2 id="final-title">{copy.finalTitle}</h2>
-          <p>{copy.finalBody}</p>
-          <Link className="landing-button landing-button-light" href="/sign-up">{copy.finalCta}<Arrow /></Link>
+        <section className="landing-contact" id="contact">
+          <div className="landing-contact-decoration" aria-hidden="true">✳</div>
+          <p className="landing-eyebrow">FAISONS CONNAISSANCE</p>
+          <h2>Et si nous parlions de votre cabinet ?</h2>
+          <p>
+            Découvrez comment Ember peut réunir votre présence en ligne et
+            votre organisation dans une solution pensée pour votre pratique.
+          </p>
+          <Link className="landing-button landing-button-light" href="/sign-up">
+            Demander une démonstration <Arrow />
+          </Link>
+          <span className="landing-contact-note">
+            Un premier échange pour comprendre vos besoins.
+          </span>
         </section>
       </main>
 
       <footer className="landing-footer">
-        <Link className="landing-brand" href="/" aria-label="Ember"><Mark /><span className="landing-brand-word">ember</span></Link>
-        <p>{copy.footerLine}</p>
-        <div><Link href="/sign-in">{copy.footerSignIn}</Link><Link href="/sign-up">{copy.join}</Link></div>
+        <Link className="landing-brand" href="/" aria-label="Ember, accueil">
+          <Mark />
+          <span className="landing-brand-word">ember</span>
+        </Link>
+        <p>Un écosystème numérique pour votre cabinet.</p>
+        <div>
+          <Link href="/sign-in">Connexion</Link>
+          <a href="#contact">Nous contacter</a>
+        </div>
         <span className="landing-footer-mark">© EMBER</span>
       </footer>
     </div>
