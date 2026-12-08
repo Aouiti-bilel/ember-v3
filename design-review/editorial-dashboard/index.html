@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Maquette autonome du tableau de bord Ember, sans données de cabinet simulées.">
+  <title>Ember — maquette du tableau de bord éditorial</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="preview.js" defer></script>
+</head>
+<body>
+  <div class="review-ribbon"><span class="review-dot"></span><strong>Maquette de conception</strong><span>Valeurs métier non simulées — les tirets représentent les données réelles du cabinet</span></div>
+  <div class="workspace">
+    <aside class="sidebar" id="desktop-navigation" aria-label="Navigation principale">
+      <a class="brand" href="#dashboard" aria-label="Ember — tableau de bord"><span class="brand-mark">+</span><span class="brand-name">ember</span></a>
+      <div class="sidebar-caption">ESPACE CABINET</div>
+      <nav class="sidebar-nav">
+        <p class="nav-label">ESPACE DE TRAVAIL</p>
+        <a class="nav-link active" href="#dashboard" data-app-route="/dashboard"><span class="nav-icon">▦</span><span>Tableau de bord</span></a>
+        <a class="nav-link" href="#today-appointments" data-app-route="/calendar"><span class="nav-icon">▣</span><span>Calendrier</span></a>
+        <a class="nav-link" href="#patient-records" data-app-route="/patients"><span class="nav-icon">♙</span><span>Patients</span></a>
+        <a class="nav-link" href="#waiting-room" data-app-route="/waiting-room"><span class="nav-icon">◷</span><span>Salle d’attente</span></a>
+      </nav>
+      <nav class="sidebar-nav settings-nav" aria-label="Paramètres du cabinet">
+        <p class="nav-label">CABINET</p>
+        <a class="nav-link" href="#clinic-settings" data-app-route="/clinic-hours"><span class="nav-icon">⌂</span><span>Horaires d’ouverture</span></a>
+      </nav>
+      <div class="sidebar-bottom"><span class="online-dot"></span>Cabinet partagé</div>
+    </aside>
+
+    <div class="mobile-scrim" data-close-menu hidden></div>
+    <aside class="mobile-drawer" id="mobile-navigation-drawer" aria-label="Navigation mobile" aria-hidden="true">
+      <div class="drawer-head"><span class="brand"><span class="brand-mark">+</span><span class="brand-name">ember</span></span><button class="icon-button" type="button" aria-label="Fermer le menu" data-close-menu>×</button></div>
+      <div class="sidebar-caption">ESPACE CABINET</div>
+      <nav class="sidebar-nav">
+        <p class="nav-label">ESPACE DE TRAVAIL</p>
+        <a class="nav-link active" href="#dashboard" data-app-route="/dashboard"><span class="nav-icon">▦</span><span>Tableau de bord</span></a>
+        <a class="nav-link" href="#today-appointments" data-app-route="/calendar"><span class="nav-icon">▣</span><span>Calendrier</span></a>
+        <a class="nav-link" href="#patient-records" data-app-route="/patients"><span class="nav-icon">♙</span><span>Patients</span></a>
+        <a class="nav-link" href="#waiting-room" data-app-route="/waiting-room"><span class="nav-icon">◷</span><span>Salle d’attente</span></a>
+      </nav>
+      <nav class="sidebar-nav settings-nav" aria-label="Paramètres du cabinet">
+        <p class="nav-label">CABINET</p>
+        <a class="nav-link" href="#clinic-settings" data-app-route="/clinic-hours"><span class="nav-icon">⌂</span><span>Horaires d’ouverture</span></a>
+      </nav>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <button class="menu-button" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mobile-navigation-drawer" data-open-menu><span></span><span></span><span></span></button>
+        <div class="page-context">Tableau de bord</div>
+        <div class="topbar-actions">
+          <a class="top-action settings-action" id="clinic-settings" href="#clinic-settings" data-app-route="/clinic-hours"><span class="action-icon">⚙</span><span>Paramètres du cabinet</span></a>
+          <button class="top-action customizer-action" type="button" data-open-customizer><span class="action-icon">✧</span><span>Personnalisation</span></button>
+          <span class="cabinet-status"><i></i>Cabinet partagé</span>
+          <button class="top-action signout-action" type="button" aria-label="Se déconnecter" aria-disabled="true" disabled title="Action de session non exécutée dans la maquette"><span class="action-icon">↪</span><span>Se déconnecter</span></button>
+        </div>
+      </header>
+
+      <main class="dashboard" id="dashboard">
+        <section class="welcome-banner" aria-labelledby="welcome-title">
+          <div class="welcome-copy">
+            <p class="welcome-eyebrow"><span></span>Votre cabinet en un coup d’œil</p>
+            <h1 id="welcome-title">Bonjour, Docteur<span>.</span></h1>
+            <p class="welcome-description">Une vue claire de la journée pour vous concentrer sur vos patients.</p>
+            <div class="today-date"><span class="calendar-glyph">▦</span><time data-local-date>—</time></div>
+          </div>
+          <div class="welcome-art" aria-hidden="true">
+            <span class="orbit orbit-outer"></span><span class="orbit orbit-inner"></span>
+            <span class="stethoscope-tile"><svg viewBox="0 0 64 64" fill="none"><path d="M15 13v13a13 13 0 0 0 26 0V13M9 13h12M35 13h12M41 27v7a11 11 0 0 0 22 0v-5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="56" cy="24" r="4" fill="currentColor"/><circle cx="52" cy="45" r="5" stroke="currentColor" stroke-width="3"/></svg></span>
+            <span class="care-note"><i>♡</i>Le soin avant tout</span><span class="sparkle sparkle-a">✳</span><span class="sparkle sparkle-b">✳</span>
+          </div>
+        </section>
+
+        <section class="metrics-grid" aria-label="Résumé du cabinet aujourd’hui">
+          <article class="metric metric-blue"><div class="metric-top"><span class="metric-symbol">▣</span><span class="metric-number">01</span></div><strong class="metric-value">—</strong><h2>Rendez-vous du jour</h2><p>Sur le planning du jour</p></article>
+          <article class="metric metric-green"><div class="metric-top"><span class="metric-symbol">✓</span><span class="metric-number">02</span></div><strong class="metric-value">—</strong><h2>Terminé</h2><p>Visites terminées aujourd’hui</p></article>
+          <article class="metric metric-amber"><div class="metric-top"><span class="metric-symbol">◷</span><span class="metric-number">03</span></div><strong class="metric-value">—</strong><h2>Restants</h2><p>Rendez-vous à venir</p></article>
+          <article class="metric metric-rose"><div class="metric-top"><span class="metric-symbol">♙</span><span class="metric-number">04</span></div><strong class="metric-value">—</strong><h2>Patients en attente</h2><p>Actuellement en salle d’attente</p></article>
+        </section>
+
+        <section class="charts-grid" aria-label="Activité des rendez-vous et des visites">
+          <article class="surface weekly-panel" id="weekly-appointments">
+            <header class="panel-heading"><div><p class="section-label">CETTE SEMAINE</p><h2>Rendez-vous de la semaine</h2></div><span class="range-pill">7 derniers jours</span></header>
+            <p class="panel-description">Rendez-vous planifiés chaque jour</p>
+            <div class="weekly-chart" role="img" aria-label="Graphique hebdomadaire, valeurs réelles non simulées">
+              <div class="chart-grid"><span></span><span></span><span></span><span></span></div>
+              <div class="chart-empty"><span class="empty-chart-mark">✳</span><p>Les rendez-vous réels<br>alimenteront ce graphique.</p></div>
+              <div class="chart-axis" aria-hidden="true"><span>7 jours précédents</span><span>Aujourd’hui</span></div>
+            </div>
+            <footer class="chart-footer"><span><i class="legend-swatch"></i>Nombre de rendez-vous</span><strong>— au total</strong></footer>
+          </article>
+          <article class="surface visit-panel">
+            <header class="panel-heading"><div><p class="section-label">RÉPARTITION DES VISITES</p><h2>Aperçu des visites</h2></div><span class="more-mark" aria-hidden="true">•••</span></header>
+            <p class="panel-description">Visites terminées ce mois-ci par type</p>
+            <div class="visit-content">
+              <div class="donut-wrap" role="img" aria-label="Répartition des visites, valeurs réelles non simulées"><div class="donut"><div><strong>—</strong><small>visites</small></div></div></div>
+              <ul class="visit-legend"><li><span><i class="visit-dot dot-consult"></i>Consultation</span><b>—</b></li><li><span><i class="visit-dot dot-follow"></i>Suivi</span><b>—</b></li><li><span><i class="visit-dot dot-check"></i>Contrôle</span><b>—</b></li><li><span><i class="visit-dot dot-emergency"></i>Urgence</span><b>—</b></li></ul>
+            </div>
+          </article>
+        </section>
+
+        <section class="content-grid">
+          <article class="surface appointments-panel" id="today-appointments">
+            <header class="panel-heading"><div><p class="section-label">VOTRE JOURNÉE, DANS L’ORDRE</p><h2>Rendez-vous du jour</h2></div><span class="total-pill">— rendez-vous</span></header>
+            <div class="appointments-empty"><span class="empty-calendar">▣</span><p>Les rendez-vous réels du jour s’afficheront ici.</p><small>Liste alimentée par le planning du cabinet</small></div>
+          </article>
+
+          <aside class="side-column" aria-label="Prochaine consultation, raccourcis et salle d’attente">
+            <article class="next-card" id="next-consultation">
+              <div class="next-head"><span class="next-icon">✳</span><span class="section-label">À SUIVRE</span><time>—</time></div>
+              <h2>Prochaine consultation</h2>
+              <div class="next-patient"><span class="patient-avatar">—</span><div><strong>—</strong><small>—</small></div></div>
+              <p class="next-status"><i></i>Rendez-vous à venir</p>
+              <button class="open-appointment" type="button" disabled aria-disabled="true" title="Disponible lorsque le prochain rendez-vous réel est chargé">Ouvrir <span>↗</span></button>
+            </article>
+
+            <article class="surface quick-panel" id="quick-actions">
+              <header class="panel-heading compact"><div><p class="section-label">RACCOURCIS</p><h2>Actions rapides</h2></div></header>
+              <a class="quick-link" href="#today-appointments" data-app-route="/calendar"><span class="quick-symbol quick-green">▣</span><span><b>Consulter le planning</b><small>Accéder aux rendez-vous du jour</small></span><i>›</i></a>
+              <a class="quick-link" href="#waiting-room" data-app-route="/waiting-room"><span class="quick-symbol quick-peach">♙</span><span><b>Consulter la salle d’attente</b><small>Voir les patients qui attendent</small></span><i>›</i></a>
+              <a class="patients-link" id="patient-records" href="#patient-records" data-app-route="/patients">Gérer les dossiers patients <span>↗</span></a>
+            </article>
+
+            <article class="surface waiting-panel" id="waiting-room">
+              <header class="panel-heading compact"><div><p class="section-label">EN CE MOMENT</p><h2>Salle d’attente</h2></div><span class="waiting-count">—</span></header>
+              <p class="waiting-description">Les patients réels en attente du cabinet apparaîtront ici.</p>
+              <a class="waiting-link" href="#waiting-room" data-app-route="/waiting-room">Ouvrir la salle d’attente <span>↗</span></a>
+            </article>
+          </aside>
+        </section>
+        <p class="privacy-note"><span>i</span> Les noms, rendez-vous et valeurs de cette maquette sont laissés vides. Le tableau de bord réel reste alimenté par les données du cabinet.</p>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="customizer-dialog" data-customizer-dialog aria-labelledby="customizer-title">
+    <div class="dialog-head"><div><p class="section-label">ESPACE DE TRAVAIL</p><h2 id="customizer-title">Personnalisation</h2></div><button class="dialog-close" type="button" aria-label="Fermer" data-close-customizer>×</button></div>
+    <p class="dialog-copy">Le panneau Ember existant reste accessible depuis cette commande.</p>
+    <div class="preference-row"><span>Langue</span><b>Français · English · العربية</b></div>
+    <div class="preference-row"><span>Thème</span><b>Système · Clair · Sombre</b></div>
+    <div class="preference-row"><span>Accent</span><b><i class="teal-swatch"></i>Sarcelle</b></div>
+    <div class="preference-row"><span>Densité</span><b>Aérée</b></div>
+    <div class="preference-row"><span>Largeur</span><b>Standard · Large</b></div>
+    <p class="dialog-footnote">Ces réglages ne sont pas simulés dans cette maquette visuelle.</p>
+  </dialog>
+</body>
+</html>
