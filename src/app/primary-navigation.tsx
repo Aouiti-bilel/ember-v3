@@ -9,23 +9,28 @@ import { TopNavbar } from "./top-navbar";
 import { CustomizerPanel } from "./customizer-panel";
 import { useLocale } from "@/i18n/locale-provider";
 import { translate } from "@/i18n/messages";
+import { authClient } from "@/lib/auth-client";
 
 const primaryItems = [
   { href: "/dashboard", label: "Dashboard", icon: "dashboard" },
-  { href: "/calendar", label: "Calendar", icon: "calendar" },
+  { href: "/appointments", label: "Appointments", icon: "calendar" },
   { href: "/patients", label: "Patients", icon: "people" },
+  { href: "/calendar", label: "Calendar", icon: "calendar" },
+  { href: "/clinic-hours", label: "Clinic Hours", icon: "clock" },
   { href: "/waiting-room", label: "Waiting Room", icon: "clock" },
 ] as const;
 
 function isActiveRoute(pathname: string, href: string) {
   if (href === "/dashboard") return pathname === "/dashboard";
-  if (href === "/calendar") return pathname === "/calendar" || pathname === "/appointments" || pathname.startsWith("/appointments/");
+  if (href === "/appointments") return pathname === "/appointments" || pathname.startsWith("/appointments/");
+  if (href === "/calendar") return pathname === "/calendar";
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 function currentPageContext(pathname: string) {
   if (pathname === "/dashboard") return "Dashboard";
-  if (pathname === "/calendar" || pathname === "/appointments") return "Calendar";
+  if (pathname === "/calendar") return "Calendar";
+  if (pathname === "/appointments") return "Appointments";
   if (pathname === "/appointments/new") return "New appointment";
   if (pathname.startsWith("/appointments/") && pathname.endsWith("/edit")) return "Edit appointment";
   if (pathname.startsWith("/appointments/")) return "Appointment";
@@ -41,6 +46,7 @@ function currentPageContext(pathname: string) {
 
 export function PrimaryNavigation({ children }: { children: ReactNode }) {
   const { locale } = useLocale();
+  const { data: session } = authClient.useSession();
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [customizerOpen, setCustomizerOpen] = useState(false);
@@ -136,13 +142,21 @@ export function PrimaryNavigation({ children }: { children: ReactNode }) {
     <>
       <aside className="app-sidebar" aria-label={translate(locale, "Ember application sidebar")}>
         <Link className="app-brand" href="/dashboard" aria-label={translate(locale, "Ember dashboard")}>
-          <span className="app-brand-mark" aria-hidden="true">+</span>
+          <span className="app-brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M5 26C8 13 15 6 27 5c-1 12-8 20-22 21Z" fill="currentColor"/><path d="M7 25 24 9M10 19l-1-7m8 1 5 1" stroke="#244a3b" strokeWidth="1.2" strokeLinecap="round"/></svg></span>
           <span className="app-brand-name">ember</span>
         </Link>
-        <div className="app-sidebar-caption">{translate(locale, "CLINIC WORKSPACE")}</div>
         {renderNavigation("app-navigation-desktop")}
+        <div className="sidebar-bottom">
+          <button className="sidebar-customize" type="button" onClick={() => setCustomizerOpen(true)}>
+            <Icon name="sparkle" /><span>{translate(locale, "Customize Your Dashboard")}</span><Icon name="chevron" />
+          </button>
+          <div className="sidebar-profile" aria-label={translate(locale, "Doctor profile")}>
+            <span className="sidebar-avatar" aria-hidden="true">{session?.user.name?.trim().slice(0, 1).toLocaleUpperCase() || "•"}</span>
+            <span><strong>{session?.user.name || translate(locale, "Doctor")}</strong><small>{translate(locale, "Doctor")}</small></span>
+          </div>
+        </div>
       </aside>
-      <div className="app-main" id="main-content" tabIndex={-1}>
+      <div className={`app-main${pathname === "/dashboard" ? " app-main-dashboard" : ""}`} id="main-content" tabIndex={-1}>
         <TopNavbar currentPage={currentPageContext(pathname)} clinicSettingsActive={pathname === "/clinic-hours"} onOpenMenu={() => setMobileOpen(true)} menuButtonRef={menuButtonRef} menuExpanded={mobileOpen} onOpenCustomizer={() => setCustomizerOpen(true)} customizerButtonRef={customizerButtonRef} customizerExpanded={customizerOpen} />
         {children}
       </div>
@@ -152,7 +166,7 @@ export function PrimaryNavigation({ children }: { children: ReactNode }) {
           <aside className="mobile-navigation-drawer" id="mobile-navigation-drawer" ref={drawerRef} role="dialog" aria-modal="true" aria-labelledby="mobile-drawer-title">
             <header className="mobile-drawer-header">
               <Link className="app-brand" href="/dashboard" aria-label={translate(locale, "Ember dashboard")} onClick={closeAfterNavigation}>
-                <span className="app-brand-mark" aria-hidden="true">+</span>
+                <span className="app-brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M5 26C8 13 15 6 27 5c-1 12-8 20-22 21Z" fill="currentColor"/><path d="M7 25 24 9M10 19l-1-7m8 1 5 1" stroke="#244a3b" strokeWidth="1.2" strokeLinecap="round"/></svg></span>
                 <span className="app-brand-name">ember</span>
               </Link>
               <button className="mobile-drawer-close" type="button" ref={closeButtonRef} aria-label={translate(locale, "Close navigation menu")} onClick={() => setMobileOpen(false)}>

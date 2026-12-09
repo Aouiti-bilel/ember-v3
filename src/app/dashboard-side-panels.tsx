@@ -10,7 +10,7 @@ export async function NextConsultationCard({ appointment }: { appointment: Dashb
   const locale = await getRequestLocale();
   const t = (text: string) => translate(locale, text);
   if (!appointment) {
-    return <section className="next-card" aria-labelledby="next-title"><div className="next-topline"><span className="next-label">{t("UP NEXT")}</span></div><h2 id="next-title">{t("Next consultation")}</h2><p className="next-note">{t("No upcoming appointments")}</p></section>;
+    return <section className="next-card next-card-empty" aria-labelledby="next-title"><div className="next-topline"><span className="next-symbol"><Icon name="calendar" /></span><span className="next-label">{t("UP NEXT")}</span></div><h2 id="next-title">{t("Next consultation")}</h2><div className="dashboard-empty-state"><span className="dashboard-empty-icon"><Icon name="clock" /></span><p>{t("No upcoming appointments")}</p></div><Link className="next-link" href="/calendar">{t("View calendar")} <Icon name="arrow" /></Link></section>;
   }
   return (
     <section className="next-card" aria-labelledby="next-title">
@@ -62,6 +62,7 @@ export async function WaitingRoomSummary({ patients }: { patients: DashboardData
       </div>
       <p className="waiting-caption">{t("Patients ready for their consultation")}</p>
       <ul className="waiting-list">
+        {patients.length === 0 && <li className="waiting-empty-state"><span className="dashboard-empty-icon"><Icon name="people" /></span><span>{t("No patients waiting")}</span></li>}
         {patients.map((patient) => (
           <li className="waiting-person" key={patient.id}>
             <span className={`avatar avatar-${patient.color}`} dir="ltr">{patient.initials}</span>

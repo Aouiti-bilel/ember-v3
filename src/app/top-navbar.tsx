@@ -23,6 +23,7 @@ export function TopNavbar({ currentPage, clinicSettingsActive, onOpenMenu, menuB
       <button className="mobile-menu-button" type="button" ref={menuButtonRef} aria-label={translate(locale, "Open navigation menu")} aria-haspopup="dialog" aria-expanded={menuExpanded} aria-controls="mobile-navigation-drawer" onClick={onOpenMenu}>
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
       </button>
+      <Link className="mobile-brand" href="/dashboard" aria-label={translate(locale, "Ember dashboard")}><span aria-hidden="true">❧</span> Ember</Link>
       <div className="app-page-context" aria-label={translate(locale, "Current page")}>
         <span>{translate(locale, currentPage)}</span>
       </div>

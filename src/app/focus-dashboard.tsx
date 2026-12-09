@@ -1,8 +1,7 @@
 import { DashboardHero } from "./dashboard-hero";
 import { DashboardMetrics } from "./dashboard-metrics";
-import { NextConsultationCard, QuickActions, WaitingRoomSummary } from "./dashboard-side-panels";
+import { NextConsultationCard, WaitingRoomSummary } from "./dashboard-side-panels";
 import { TodayAppointments } from "./today-appointments";
-import { VisitOverviewChart } from "./visit-overview-chart";
 import { WeeklyAppointmentsChart } from "./weekly-appointments-chart";
 import { getRequestLocale } from "@/i18n/server";
 import { translate } from "@/i18n/messages";
@@ -15,18 +14,15 @@ export async function FocusDashboard() {
   const data = await getDashboardData();
   return (
     <main className="dashboard-shell">
-      <div className="dashboard-meta" />
       <DashboardHero />
       <DashboardMetrics metrics={data.dashboardMetrics} />
-      <div className="charts-grid">
+      <div className="dashboard-feature-grid">
         <WeeklyAppointmentsChart appointments={data.weeklyAppointments} />
-        <VisitOverviewChart visits={data.visitOverview} />
+        <NextConsultationCard appointment={data.nextConsultation} />
       </div>
-      <div className="content-grid">
+      <div className="dashboard-lower-grid">
         <TodayAppointments appointments={data.todayAppointments} />
         <aside className="side-column" aria-label={t("Consultation and waiting room summary")}>
-          <NextConsultationCard appointment={data.nextConsultation} />
-          <QuickActions />
           <WaitingRoomSummary patients={data.waitingPatients} />
         </aside>
       </div>

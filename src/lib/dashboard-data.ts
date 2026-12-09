@@ -76,7 +76,7 @@ export async function getDashboardData(now = new Date()) {
   const dashboardMetrics: DashboardMetric[] = [
     { label: "Today's Appointments", value: kpis.today, detail: "Across today's schedule", icon: "calendar", tone: "blue" },
     { label: "Completed", value: kpis.completed, detail: "Visits completed today", icon: "check", tone: "green" },
-    { label: "Remaining", value: kpis.remaining, detail: "Appointments still ahead", icon: "clock", tone: "amber" },
+    { label: "Upcoming", value: kpis.remaining, detail: "Appointments still ahead", icon: "clock", tone: "amber" },
     { label: "Waiting Patients", value: kpis.waiting, detail: "Currently in the waiting room", icon: "people", tone: "rose" },
   ];
 

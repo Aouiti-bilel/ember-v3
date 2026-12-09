@@ -12,7 +12,7 @@ export function AppShell({ children, locale }: { children: ReactNode; locale: Lo
   const pathname = usePathname();
   const isPublicLanding = pathname === "/";
   return (
-    <div className={isPublicLanding ? "public-site-shell" : "app-shell"}>
+    <div className={isPublicLanding ? "public-site-shell" : `app-shell${pathname === "/dashboard" ? " app-shell-dashboard" : ""}`}>
       <LocaleProvider initialLocale={locale}>
         <LocalizedSkipLink />
         {isPublicLanding ? children : <CustomizerProvider><PrimaryNavigation>{children}</PrimaryNavigation></CustomizerProvider>}

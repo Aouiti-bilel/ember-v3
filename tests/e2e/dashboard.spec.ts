@@ -15,12 +15,10 @@ async function expectedDashboardCounts() {
   const todayStart = localDateTimeToInstant(`${today}T00:00`);
   const tomorrowStart = localDateTimeToInstant(`${shiftDateKey(today, 1)}T00:00`);
   const weekStart = localDateTimeToInstant(`${shiftDateKey(today, -6)}T00:00`);
-  const monthStart = localDateTimeToInstant(`${today.slice(0, 7)}-01T00:00`);
-  const [todayRows, waiting, weekly, completedThisMonth] = await Promise.all([
+  const [todayRows, waiting, weekly] = await Promise.all([
     queryTestDatabase<{ status: string }>('SELECT "status" FROM "Appointment" WHERE "date" >= $1 AND "date" < $2', [todayStart, tomorrowStart]),
     queryTestDatabase<{ count: number }>('SELECT COUNT(*)::int AS count FROM "Appointment" WHERE "status" = $1', ["WAITING"]),
     queryTestDatabase<{ count: number }>('SELECT COUNT(*)::int AS count FROM "Appointment" WHERE "date" >= $1 AND "date" < $2', [weekStart, tomorrowStart]),
-    queryTestDatabase<{ count: number }>('SELECT COUNT(*)::int AS count FROM "Appointment" WHERE "date" >= $1 AND "date" < $2 AND "status" = $3', [monthStart, tomorrowStart, "COMPLETED"]),
   ]);
   return {
     today: todayRows.rows.length,
@@ -28,11 +26,10 @@ async function expectedDashboardCounts() {
     remaining: todayRows.rows.filter(({ status }) => !["COMPLETED", "CANCELLED", "NO_SHOW", "LEFT"].includes(status)).length,
     waiting: waiting.rows[0].count,
     weekly: weekly.rows[0].count,
-    completedThisMonth: completedThisMonth.rows[0].count,
   };
 }
 
-test("dashboard route keeps Focus as the sole dashboard composition with exactly four approved KPIs", async ({ page }) => {
+test("dashboard shows the clinic overview with four data-backed KPIs and a responsive composition", async ({ page }) => {
   const expected = await expectedDashboardCounts();
   await page.goto("/dashboard");
 
@@ -40,20 +37,26 @@ test("dashboard route keeps Focus as the sole dashboard composition with exactly
   const summary = page.getByRole("region", { name: "Today's clinic summary" });
   await expect(summary.getByRole("article")).toHaveCount(4);
   await expect(summary.locator(".metric-value")).toHaveText([expected.today, expected.completed, expected.remaining, expected.waiting].map(String));
-  for (const label of ["Today's Appointments", "Completed", "Remaining", "Waiting Patients"]) {
+  for (const label of ["Today's Appointments", "Completed", "Upcoming", "Waiting Patients"]) {
     await expect(summary.getByRole("heading", { name: label, exact: true })).toBeVisible();
   }
   await expect(page.getByRole("region", { name: "Weekly appointments" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Visit overview" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Today's appointments" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Today's appointments" }).locator(".appointment-total")).toContainText(String(expected.today));
   await expect(page.getByRole("region", { name: "Today's appointments" }).locator(".appointment-row")).toHaveCount(expected.today);
   await expect(page.getByRole("region", { name: "Weekly appointments" }).locator(".chart-footnote-total")).toContainText(String(expected.weekly));
-  await expect(page.getByRole("region", { name: "Visit overview" }).locator(".donut-total")).toHaveText(String(expected.completedThisMonth));
   await expect(page.getByRole("region", { name: "Next consultation" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Quick actions" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Waiting room" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Waiting room" }).locator(".waiting-count")).toHaveText(String(expected.waiting));
   await expect(page.getByRole("region", { name: "Waiting room" }).locator(".waiting-person")).toHaveCount(expected.waiting);
-  await expect(page.getByRole("combobox", { name: /dashboard view/i })).toHaveCount(0);
+  await expect(page.locator(".app-shell-dashboard .app-sidebar")).toBeVisible();
+  await expect(page.locator(".dashboard-feature-grid .chart-panel")).toBeVisible();
+  await expect(page.locator(".dashboard-feature-grid .next-card")).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator(".mobile-brand")).toBeVisible();
+  await expect(page.locator(".app-shell-dashboard .app-sidebar")).toBeHidden();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  const mobilePositions = await page.locator(".metric-card, .chart-panel, .next-card, .appointments-panel, .waiting-panel").evaluateAll((cards) => cards.map((card) => card.getBoundingClientRect().top));
+  expect(mobilePositions).toEqual([...mobilePositions].sort((a, b) => a - b));
 });
