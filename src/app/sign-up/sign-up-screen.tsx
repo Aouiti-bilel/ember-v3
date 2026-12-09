@@ -6,6 +6,7 @@ import { translate } from "@/i18n/messages";
 import type { Locale } from "@/i18n/types";
 import Link from "next/link";
 import { SignUpForm } from "./sign-up-form";
+import { EmberMark } from "../ember-mark";
 
 export function SignUpScreen() {
   const { locale, messages, setLocale } = useLocale();
@@ -16,7 +17,7 @@ export function SignUpScreen() {
       <section className="sign-in-card" aria-labelledby="sign-up-title">
         <div className="sign-in-card-topline">
           <Link className="sign-in-brand" href="/" aria-label={t("Ember dashboard")}>
-            <span className="sign-in-brand-mark" aria-hidden="true">+</span>
+            <span className="sign-in-brand-mark"><EmberMark size={34} /></span>
             <span>ember</span>
           </Link>
           <label className="sign-in-language">

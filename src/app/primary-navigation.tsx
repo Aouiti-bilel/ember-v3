@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Icon } from "./dashboard-icon";
+import { EmberMark } from "./ember-mark";
 import { TopNavbar } from "./top-navbar";
 import { CustomizerPanel } from "./customizer-panel";
 import { useLocale } from "@/i18n/locale-provider";
@@ -144,7 +145,7 @@ export function PrimaryNavigation({ children }: { children: ReactNode }) {
     <>
       <aside className="app-sidebar" aria-label={translate(locale, "Ember application sidebar")}>
         <Link className="app-brand" href="/dashboard" aria-label={translate(locale, "Ember dashboard")}>
-          <span className="app-brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M5 26C8 13 15 6 27 5c-1 12-8 20-22 21Z" fill="currentColor"/><path d="M7 25 24 9M10 19l-1-7m8 1 5 1" stroke="#244a3b" strokeWidth="1.2" strokeLinecap="round"/></svg></span>
+          <span className="app-brand-mark"><EmberMark size={31} /></span>
           <span className="app-brand-name">ember</span>
         </Link>
         {renderNavigation("app-navigation-desktop")}
@@ -168,7 +169,7 @@ export function PrimaryNavigation({ children }: { children: ReactNode }) {
           <aside className="mobile-navigation-drawer" id="mobile-navigation-drawer" ref={drawerRef} role="dialog" aria-modal="true" aria-labelledby="mobile-drawer-title">
             <header className="mobile-drawer-header">
               <Link className="app-brand" href="/dashboard" aria-label={translate(locale, "Ember dashboard")} onClick={closeAfterNavigation}>
-                <span className="app-brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M5 26C8 13 15 6 27 5c-1 12-8 20-22 21Z" fill="currentColor"/><path d="M7 25 24 9M10 19l-1-7m8 1 5 1" stroke="#244a3b" strokeWidth="1.2" strokeLinecap="round"/></svg></span>
+                <span className="app-brand-mark"><EmberMark size={31} /></span>
                 <span className="app-brand-name">ember</span>
               </Link>
               <button className="mobile-drawer-close" type="button" ref={closeButtonRef} aria-label={translate(locale, "Close navigation menu")} onClick={() => setMobileOpen(false)}>

@@ -80,7 +80,8 @@ test("major application routes render with each supported locale", async ({ page
       await page.goto(route);
       await expect(page.locator("html")).toHaveAttribute("lang", locale);
       await expect(page).toHaveTitle(titles[locale]);
-      await expect(page.locator(".app-page-context")).toHaveText(contextLabel[locale]);
+      if (route === "/dashboard") await expect(page.locator(".app-page-context")).toHaveCount(0);
+      else await expect(page.locator(".app-page-context")).toHaveText(contextLabel[locale]);
       await expect(page.locator("main")).toBeVisible();
     }
     await page.goto("/patients/new");

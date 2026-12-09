@@ -1,6 +1,7 @@
 import type { RefObject } from "react";
 import Link from "next/link";
 import { Icon } from "./dashboard-icon";
+import { EmberMark } from "./ember-mark";
 import { AuthSessionControl } from "./auth-session-control";
 import { useLocale } from "@/i18n/locale-provider";
 import { translate } from "@/i18n/messages";
@@ -24,10 +25,10 @@ export function TopNavbar({ currentPage, clinicSettingsActive, onOpenMenu, menuB
       <button className="mobile-menu-button" type="button" ref={menuButtonRef} aria-label={translate(locale, "Open navigation menu")} aria-haspopup="dialog" aria-expanded={menuExpanded} aria-controls="mobile-navigation-drawer" onClick={onOpenMenu}>
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
       </button>
-      <Link className="mobile-brand" href="/dashboard" aria-label={translate(locale, "Ember dashboard")}><span aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M5 26C8 13 15 6 27 5c-1 12-8 20-22 21Z" fill="currentColor"/><path d="M7 25 24 9M10 19l-1-7m8 1 5 1" stroke="#244a3b" strokeWidth="1.2" strokeLinecap="round"/></svg></span> Ember</Link>
-      <div className="app-page-context" aria-label={translate(locale, "Current page")}>
+      <Link className="mobile-brand" href="/dashboard" aria-label={translate(locale, "Ember dashboard")}><EmberMark size={24} /> Ember</Link>
+      {!isDashboard && <div className="app-page-context" aria-label={translate(locale, "Current page")}>
         <span>{translate(locale, currentPage)}</span>
-      </div>
+      </div>}
       <div className="app-topbar-actions">
         {isDashboard ? <>
           <span className="topbar-notifications" role="img" aria-label={translate(locale, "Notifications")} title={translate(locale, "Notifications")}><Icon name="bell" /></span>

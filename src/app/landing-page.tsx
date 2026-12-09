@@ -1,13 +1,14 @@
 import Link from "next/link";
 import type { LandingCopy } from "@/i18n/messages/landing";
 import { LandingLanguageSwitcher } from "./landing-language-switcher";
+import { EmberMark } from "./ember-mark";
 
 function Arrow() {
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
 }
 
 function Mark() {
-  return <span className="landing-mark" aria-hidden="true"><span /></span>;
+  return <span className="landing-mark"><EmberMark size={32} /></span>;
 }
 
 function Window({ specialty, title, detail, theme }: { specialty: string; title: string; detail: string; theme: string }) {

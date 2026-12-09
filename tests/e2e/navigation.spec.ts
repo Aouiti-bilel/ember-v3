@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const destinations = [
-  { path: "/dashboard", label: "Dashboard", context: "Dashboard" },
+  { path: "/dashboard", label: "Dashboard" },
   { path: "/calendar", label: "Calendar", context: "Calendar" },
   { path: "/appointments", label: "Calendar", context: "Calendar", expectedPath: "/calendar" },
   { path: "/appointments/new", label: "Calendar", context: "New appointment" },
@@ -16,7 +16,7 @@ test("sidebar adapts across desktop and tablet while retaining route states", as
   await page.goto("/dashboard");
   const sidebar = page.getByRole("complementary", { name: "Ember application sidebar" });
   const pageContext = page.locator(".app-page-context");
-  await expect(pageContext).toHaveText("Dashboard");
+  await expect(pageContext).toHaveCount(0);
   await expect(page.getByRole("img", { name: "Notifications" })).toBeVisible();
   await expect(page.locator(".doctor-profile-dropdown")).toBeVisible();
   await expect(page.getByRole("button", { name: "Customize Your Dashboard" })).toBeEnabled();
@@ -29,7 +29,8 @@ test("sidebar adapts across desktop and tablet while retaining route states", as
     if (route.expectedPath) await expect(page).toHaveURL(new RegExp(`${route.expectedPath}$`));
     const navigation = page.getByRole("navigation", { name: route.navigationName ?? "Primary navigation" });
     await expect(navigation.getByRole("link", { name: route.label, exact: true })).toHaveAttribute("aria-current", "page");
-    await expect(pageContext).toHaveText(route.context);
+    if (route.context) await expect(pageContext).toHaveText(route.context);
+    else await expect(pageContext).toHaveCount(0);
   }
 
   await page.setViewportSize({ width: 900, height: 1000 });
@@ -37,7 +38,7 @@ test("sidebar adapts across desktop and tablet while retaining route states", as
   await expect(sidebar).toHaveCSS("width", "72px");
   await expect(page.locator(".app-main")).toHaveCSS("width", "828px");
   await expect(page.getByRole("button", { name: "Open navigation menu" })).toBeHidden();
-  await expect(pageContext).toHaveText("Dashboard");
+  await expect(pageContext).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: "test-results/navigation-tablet.png", fullPage: true });
   for (const route of destinations) {
@@ -48,7 +49,8 @@ test("sidebar adapts across desktop and tablet while retaining route states", as
     await expect(link).toBeVisible();
     await expect(link).toHaveAttribute("title", route.label);
     await expect(link).toHaveAttribute("aria-current", "page");
-    await expect(pageContext).toHaveText(route.context);
+    if (route.context) await expect(pageContext).toHaveText(route.context);
+    else await expect(pageContext).toHaveCount(0);
   }
   await page.goto("/calendar");
   const calendarLink = page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Calendar", exact: true });
@@ -114,7 +116,8 @@ test("mobile navigation drawer supports keyboard, focus return, scroll lock, and
 
   for (const route of destinations.filter((item) => ["/dashboard", "/calendar", "/patients", "/waiting-room", "/clinic-hours"].includes(item.path))) {
     await page.goto(route.path);
-    await expect(pageContext).toHaveText(route.context);
+    if (route.context) await expect(pageContext).toHaveText(route.context);
+    else await expect(pageContext).toHaveCount(0);
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   }
 });
