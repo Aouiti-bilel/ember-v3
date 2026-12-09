@@ -1,7 +1,7 @@
 import type { RefObject } from "react";
 import Link from "next/link";
 import { Icon } from "./dashboard-icon";
-import { EmberMark } from "./ember-mark";
+import { EmberMark, EmberWordmark } from "./ember-mark";
 import { AuthSessionControl } from "./auth-session-control";
 import { useLocale } from "@/i18n/locale-provider";
 import { translate } from "@/i18n/messages";
@@ -25,15 +25,12 @@ export function TopNavbar({ currentPage, clinicSettingsActive, onOpenMenu, menuB
       <button className="mobile-menu-button" type="button" ref={menuButtonRef} aria-label={translate(locale, "Open navigation menu")} aria-haspopup="dialog" aria-expanded={menuExpanded} aria-controls="mobile-navigation-drawer" onClick={onOpenMenu}>
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
       </button>
-      <Link className="mobile-brand" href="/dashboard" aria-label={translate(locale, "Ember dashboard")}><EmberMark size={24} /> Ember</Link>
+      <Link className="mobile-brand" href="/dashboard" aria-label={translate(locale, "Ember dashboard")}><EmberMark size={24} /><EmberWordmark /></Link>
       {!isDashboard && <div className="app-page-context" aria-label={translate(locale, "Current page")}>
         <span>{translate(locale, currentPage)}</span>
       </div>}
       <div className="app-topbar-actions">
-        {isDashboard ? <>
-          <span className="topbar-notifications" role="img" aria-label={translate(locale, "Notifications")} title={translate(locale, "Notifications")}><Icon name="bell" /></span>
-          <AuthSessionControl compactProfile />
-        </> : <>
+        {!isDashboard && <>
           <Link className={`topbar-action topbar-settings${clinicSettingsActive ? " topbar-action-active" : ""}`} href="/clinic-hours" aria-label={translate(locale, "Clinic settings")} aria-current={clinicSettingsActive ? "page" : undefined} title={translate(locale, "Clinic settings")}>
             <Icon name="settings" />
             <span>{translate(locale, "Clinic settings")}</span>
@@ -46,8 +43,9 @@ export function TopNavbar({ currentPage, clinicSettingsActive, onOpenMenu, menuB
             <span className="topbar-cabinet-indicator" aria-hidden="true" />
             <span>{translate(locale, "Shared cabinet")}</span>
           </span>
-          <AuthSessionControl />
         </>}
+        <AuthSessionControl compactProfile />
+        <span className="topbar-notifications" role="img" aria-label={translate(locale, "Notifications")} title={translate(locale, "Notifications")}><Icon name="bell" /></span>
       </div>
     </header>
   );

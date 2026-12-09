@@ -57,12 +57,14 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
       orderBy: { date: "asc" },
       include: { patient: { select: { fullName: true } } },
     }),
-    view === "day" ? getAppointmentSlots(selected) : Promise.resolve({ slots: [] }),
+    getAppointmentSlots(selected),
   ]);
   const appointmentsByDay = new Map<string, typeof appointments>();
   for (const appointment of appointments) {
     const key = dateKey(appointment.date);
-    appointmentsByDay.set(key, [...(appointmentsByDay.get(key) ?? []), appointment]);
+    const dayAppointments = appointmentsByDay.get(key);
+    if (dayAppointments) dayAppointments.push(appointment);
+    else appointmentsByDay.set(key, [appointment]);
   }
   const dayKeys = Array.from({ length: dayCount }, (_, index) => addDays(rangeStartKey, index));
   const previousDate = view === "month" ? `${month === 1 ? year - 1 : year}-${String(month === 1 ? 12 : month - 1).padStart(2, "0")}-01` : addDays(selected, view === "week" ? -7 : -1);
@@ -70,6 +72,16 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const selectedAppointments = appointmentsByDay.get(selected) ?? [];
   const overlappingGroups = groupOverlappingAppointments(selectedAppointments);
   const now = new Date();
+  const periodStartKey = view === "month" ? `${year}-${String(month).padStart(2, "0")}-01` : rangeStartKey;
+  const periodEndKey = view === "month" ? addDays(`${year}-${String(month).padStart(2, "0")}-01`, new Date(Date.UTC(year, month, 0)).getUTCDate()) : rangeEndKey;
+  const periodAppointments = appointments.filter((appointment) => {
+    const key = dateKey(appointment.date);
+    return key >= periodStartKey && key < periodEndKey;
+  });
+  const pendingAppointments = periodAppointments.filter(({ status }) => status === AppointmentStatus.SCHEDULED).length;
+  const confirmedAppointments = periodAppointments.filter(({ status }) => status === AppointmentStatus.CONFIRMED).length;
+  const availableSlots = availability.slots.filter((slot) => slot.status === "available" && localDateTimeToInstant(slot.dateTime) > now).length;
+  const periodLabel = view === "month" ? "This month" : view === "week" ? "This week" : "Selected day";
 
   return <main className="patient-page calendar-page">
     <header className="patient-page-header"><Link href="/dashboard" className="patient-back"><span className="directional-arrow" aria-hidden="true">←</span>{t("Dashboard")}</Link><span className="patient-eyebrow">{t("Schedule")}</span><h1>{t("Appointments calendar")}</h1><p>{t("Appointments use configurable durations and Africa/Tunis time.")}</p></header>
@@ -79,13 +91,20 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
         <Link aria-current={view === "week" ? "page" : undefined} href={`/calendar?view=week&date=${selected}`}>{t("7 days")}</Link>
         <Link aria-current={view === "day" ? "page" : undefined} href={`/calendar?view=day&date=${selected}`}>{t("Day")}</Link>
       </nav>
-      <div className="calendar-actions">
+      <div className="calendar-actions calendar-period-controls">
         <Link className="button button-secondary" href={`/calendar?view=${view}&date=${previousDate}`} aria-label={t("Previous period")}><span aria-hidden="true">‹</span></Link>
         <form action="/calendar"><input type="hidden" name="view" value={view} /><label className="sr-only" htmlFor="calendar-date">{t("Choose date")}</label><input id="calendar-date" name="date" type="date" dir="ltr" defaultValue={selected} /><button className="button button-secondary" type="submit">{t("Go")}</button></form>
         <Link className="button button-secondary" href={`/calendar?view=${view}&date=${nextDate}`} aria-label={t("Next period")}><span aria-hidden="true">›</span></Link>
+        <Link className="calendar-today-link" href={`/calendar?view=${view}&date=${dateKey(new Date())}`}>{t("Today")}</Link>
       </div>
       <div className="calendar-create-links"><Link href="/clinic-hours">{t("Working hours")}</Link><Link className="button" href="/appointments/new">{t("New appointment")}</Link></div>
     </div>
+    <section className="calendar-metrics" aria-label={t("Calendar overview")}>
+      <article className="calendar-metric"><span>{t("Appointments")}</span><strong>{periodAppointments.length}</strong><small>{t(periodLabel)}</small></article>
+      <article className="calendar-metric calendar-metric-pending"><span>{t("Pending confirmation")}</span><strong>{pendingAppointments}</strong><small>{t(periodLabel)}</small></article>
+      <article className="calendar-metric calendar-metric-confirmed"><span>{t("Confirmed")}</span><strong>{confirmedAppointments}</strong><small>{t(periodLabel)}</small></article>
+      <article className="calendar-metric calendar-metric-available"><span>{t("Available slots")}</span><strong>{availableSlots}</strong><small>{t("On selected date")}</small></article>
+    </section>
     {view === "day" ? <section className="calendar-day-view" aria-label={`${t("Daily")} ${t("Appointments calendar")}`}>
       <div className="calendar-day-view-heading"><div><span className="patient-eyebrow">{t("Daily")}</span><h2><time dateTime={selected} dir="auto" className="bidi-isolate">{localDateLabel(locale, selected, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}</time></h2></div><span className="calendar-day-count">{selectedAppointments.length} {t("appointment records")}</span></div>
       <div className="calendar-day-columns">
@@ -126,10 +145,14 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
       {view === "month" && <div className="calendar-weekday-headings">{(locale === "ar" ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] : ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]).map((day) => <span key={day}>{t(day)}</span>)}</div>}
       {dayKeys.map((key) => {
         const dailyAppointments = appointmentsByDay.get(key) ?? [];
+        const visibleAppointments = view === "month" ? dailyAppointments.slice(0, 1) : view === "week" ? dailyAppointments.slice(0, 3) : dailyAppointments;
+        const moreAppointments = dailyAppointments.length - visibleAppointments.length;
         const inMonth = key.slice(0, 7) === `${year}-${String(month).padStart(2, "0")}`;
         return <div className={`calendar-day ${view === "month" && !inMonth ? "calendar-day-outside" : ""}`} key={key}>
-          <h2><time dateTime={key} dir="auto" className="bidi-isolate">{localDateLabel(locale, key, view === "month" ? { day: "numeric" } : { weekday: "long", month: "short", day: "numeric" })}</time></h2>
-          {dailyAppointments.length === 0 ? <p className="calendar-no-appointments">{t("No appointments")}</p> : <ul>{dailyAppointments.map((appointment) => <li key={appointment.id}><Link className={`calendar-day-event calendar-day-event-${appointment.status.toLowerCase().replaceAll("_", "-")}`} href={`/appointments/${appointment.id}`}><time dir="auto" lang={locale} className="bidi-isolate">{formatDateTime(locale, appointment.date, { timeStyle: "short" })}</time><strong dir="auto">{appointment.patient.fullName}</strong><span>{formatAppointmentDuration(appointment.durationMinutes)} · {t(statusLabels[appointment.status])}</span></Link></li>)}</ul>}
+          <h2><Link className="calendar-day-date" href={`/calendar?view=day&date=${key}`}><time dateTime={key} dir="auto" className="bidi-isolate">{localDateLabel(locale, key, view === "month" ? { day: "numeric" } : { weekday: "long", month: "short", day: "numeric" })}</time></Link></h2>
+          {view === "month" && dailyAppointments.length > 0 && <Link className="calendar-day-mobile-summary" href={`/calendar?view=day&date=${key}`} aria-label={`${localDateLabel(locale, key, { dateStyle: "full" })}: ${dailyAppointments.length} ${t("appointment records")}`}><span aria-hidden="true" className="calendar-day-mobile-dot" />{dailyAppointments.length}</Link>}
+          {dailyAppointments.length === 0 ? view === "week" && <p className="calendar-no-appointments">{t("No appointments")}</p> : <ul>{visibleAppointments.map((appointment) => <li key={appointment.id}><Link className={`calendar-day-event calendar-day-event-${appointment.status.toLowerCase().replaceAll("_", "-")}`} href={`/appointments/${appointment.id}`}><time dir="auto" lang={locale} className="bidi-isolate">{formatDateTime(locale, appointment.date, { timeStyle: "short" })}</time><strong dir="auto">{appointment.patient.fullName}</strong><span>{formatAppointmentDuration(appointment.durationMinutes)} · {t(statusLabels[appointment.status])}</span></Link></li>)}</ul>}
+          {moreAppointments > 0 && <Link className="calendar-more-link" href={`/calendar?view=day&date=${key}`}>+{moreAppointments} {t("more appointments")}</Link>}
         </div>;
       })}
     </section>}

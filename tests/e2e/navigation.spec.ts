@@ -29,6 +29,9 @@ test("sidebar adapts across desktop and tablet while retaining route states", as
     if (route.expectedPath) await expect(page).toHaveURL(new RegExp(`${route.expectedPath}$`));
     const navigation = page.getByRole("navigation", { name: route.navigationName ?? "Primary navigation" });
     await expect(navigation.getByRole("link", { name: route.label, exact: true })).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("img", { name: "Notifications" })).toBeVisible();
+    await expect(page.locator(".doctor-profile-dropdown")).toBeVisible();
+    await expect(page.locator(".doctor-profile-dropdown + .topbar-notifications")).toHaveCount(1);
     if (route.context) await expect(pageContext).toHaveText(route.context);
     else await expect(pageContext).toHaveCount(0);
   }
@@ -49,6 +52,9 @@ test("sidebar adapts across desktop and tablet while retaining route states", as
     await expect(link).toBeVisible();
     await expect(link).toHaveAttribute("title", route.label);
     await expect(link).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("img", { name: "Notifications" })).toBeVisible();
+    await expect(page.locator(".doctor-profile-dropdown")).toBeVisible();
+    await expect(page.locator(".doctor-profile-dropdown + .topbar-notifications")).toHaveCount(1);
     if (route.context) await expect(pageContext).toHaveText(route.context);
     else await expect(pageContext).toHaveCount(0);
   }
@@ -68,6 +74,7 @@ test("mobile navigation drawer supports keyboard, focus return, scroll lock, and
   const pageContext = page.locator(".app-page-context");
   await expect(sidebar).toBeHidden();
   await expect(menuButton).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ember dashboard" }).first()).toBeVisible();
   await expect(page.locator(".app-topbar")).toHaveCSS("height", "58px");
   await expect(page.getByRole("img", { name: "Notifications" })).toBeVisible();
   await expect(page.locator(".doctor-profile-trigger")).toBeVisible();

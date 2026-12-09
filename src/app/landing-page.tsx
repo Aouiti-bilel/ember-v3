@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { LandingCopy } from "@/i18n/messages/landing";
 import { LandingLanguageSwitcher } from "./landing-language-switcher";
-import { EmberMark } from "./ember-mark";
+import { EmberMark, EmberWordmark } from "./ember-mark";
 
 function Arrow() {
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
@@ -22,7 +22,7 @@ function Window({ specialty, title, detail, theme }: { specialty: string; title:
 
 function DashboardMockup() {
   return <div className="ecosystem-dashboard">
-    <div className="dashboard-window-bar"><span><Mark /><b>Ember</b><i>·</i> Espace cabinet</span><small>DONNÉES D’EXEMPLE</small></div>
+    <div className="dashboard-window-bar"><span><Mark /><b><EmberWordmark /></b><i>·</i> Espace cabinet</span><small>DONNÉES D’EXEMPLE</small></div>
     <div className="ecosystem-dashboard-shot" role="img" aria-label="Capture d’écran du tableau de bord Ember, avec données d’exemple" />
     <div className="ecosystem-mobile-shot" role="img" aria-label="Aperçu mobile du tableau de bord Ember, avec données d’exemple" />
     <div className="dashboard-window-caption"><span>Votre espace de gestion</span><b>Rendez-vous · Patients · Calendrier</b></div>
@@ -32,7 +32,7 @@ function DashboardMockup() {
 export function LandingPage({ copy: c }: { copy: LandingCopy }) {
   return <div className="landing-site">
     <header className="landing-header">
-      <Link className="landing-brand" href="/" aria-label="Ember, accueil"><Mark /><span className="landing-brand-word">ember</span></Link>
+      <Link className="landing-brand" href="/" aria-label="Ember, accueil"><Mark /><EmberWordmark className="landing-brand-word" /></Link>
       <nav className="landing-nav" aria-label={c.navigationLabel}>
         <a className="nav-current" href="#accueil">{c.navHome}</a><a href="#fonctionnalites">{c.navFeatures}</a><a href="#modeles">{c.navTemplates}</a><a href="#tarifs">{c.navPricing}</a><a href="#ressources">{c.navResources}</a>
       </nav>
@@ -77,6 +77,6 @@ export function LandingPage({ copy: c }: { copy: LandingCopy }) {
 
       <section className="landing-final-cta" id="tarifs"><div><p className="landing-eyebrow"><span />{c.finalEyebrow}</p><h2>{c.finalTitle}</h2><p>{c.finalBody}</p></div><Link className="landing-button landing-button-light" href="/sign-up">{c.finalCta}<Arrow /></Link></section>
     </main>
-    <footer className="landing-footer"><Link className="landing-brand" href="/" aria-label="Ember"><Mark /><span className="landing-brand-word">ember</span></Link><p>{c.footerLine}</p><div><Link href="/sign-in">{c.footerSignIn}</Link><Link href="/sign-up">{c.join}</Link></div><span>© EMBER</span></footer>
+    <footer className="landing-footer"><Link className="landing-brand" href="/" aria-label="Ember"><Mark /><EmberWordmark className="landing-brand-word" /></Link><p>{c.footerLine}</p><div><Link href="/sign-in">{c.footerSignIn}</Link><Link href="/sign-up">{c.join}</Link></div><span>© EMBER</span></footer>
   </div>;
 }
