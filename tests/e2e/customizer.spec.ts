@@ -27,7 +27,7 @@ test("Customizer applies theme, accent, density, and layout preferences accessib
   await expect(root).toHaveAttribute("data-density", "spacious");
   await page.screenshot({ path: "test-results/customizer-light-dashboard.png", fullPage: true });
 
-  const trigger = page.getByRole("button", { name: "Open Customizer" });
+  const trigger = page.getByRole("button", { name: "Customize Your Dashboard" });
   await trigger.click();
   const dialog = page.getByRole("dialog", { name: "Customize Ember" });
   await expect(dialog).toBeVisible();
@@ -114,7 +114,7 @@ test("system theme follows the device until an explicit theme is selected", asyn
   await expect(root).toHaveAttribute("data-theme", "dark");
   await expect(root).toHaveAttribute("data-theme-preference", "system");
 
-  const trigger = page.getByRole("button", { name: "Open Customizer" });
+  const trigger = page.getByRole("button", { name: "Customize Your Dashboard" });
   await trigger.click();
   const dialog = page.getByRole("dialog", { name: "Customize Ember" });
   await dialog.locator("label.theme-option").filter({ hasText: "Light" }).click();

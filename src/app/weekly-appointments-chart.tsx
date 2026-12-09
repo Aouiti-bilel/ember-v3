@@ -2,6 +2,7 @@ import type { DashboardData } from "@/lib/dashboard-data";
 import { getRequestLocale } from "@/i18n/server";
 import { translate } from "@/i18n/messages";
 import { formatNumber } from "@/i18n/config";
+import { DashboardEmptyIllustration } from "./dashboard-empty-illustration";
 
 const chartWidth = 620;
 const chartHeight = 220;
@@ -26,7 +27,12 @@ export async function WeeklyAppointmentsChart({ appointments }: { appointments: 
         <span className="chart-range">{t("Last 7 days")}</span>
       </div>
       <p className="chart-subtitle">{t("Appointments scheduled each day")}</p>
-      <figure className="chart-figure">
+      {weeklyTotal === 0 ? (
+        <div className="dashboard-chart-empty">
+          <DashboardEmptyIllustration kind="activity" />
+          <p>{t("No activity this week")}</p>
+        </div>
+      ) : <figure className="chart-figure">
         <svg className="weekly-chart" viewBox={`0 0 ${chartWidth} ${chartHeight}`} role="img" aria-labelledby="weekly-chart-title weekly-chart-description">
           <title id="weekly-chart-title">{t("Appointments over the last seven days")}</title>
           <desc id="weekly-chart-description">{appointments.map((item) => `${t(item.day)} ${formatNumber(locale, item.count)}`).join(", ")}.</desc>
@@ -46,8 +52,8 @@ export async function WeeklyAppointmentsChart({ appointments }: { appointments: 
           })}
         </svg>
         <figcaption className="sr-only">{t("Weekly appointment counts are shown as a bar chart.")}</figcaption>
-      </figure>
-      <div className="chart-footnote"><span className="legend-dot" /> {t("Appointment count")} <span className="chart-footnote-total">{formatNumber(locale, weeklyTotal)} {t("total")}</span></div>
+      </figure>}
+      {weeklyTotal > 0 && <div className="chart-footnote"><span className="legend-dot" /> {t("Appointment count")} <span className="chart-footnote-total">{formatNumber(locale, weeklyTotal)} {t("total")}</span></div>}
     </section>
   );
 }

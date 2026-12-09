@@ -38,7 +38,7 @@ describe("localization configuration", () => {
   });
 
   it("translates each catalog entry except documented shared terms", () => {
-    const sharedFrenchTerms = new Set(["Patient", "Patients", "Type", "Consultation", "Routine", "Standard", "30 minutes", "minutes", "visits", "Navigation", "Notes"]);
+    const sharedFrenchTerms = new Set(["Patient", "Patients", "Type", "Consultation", "Routine", "Standard", "30 minutes", "minutes", "visits", "Navigation", "Notifications", "Notes"]);
     for (const locale of ["fr", "ar"] as const) {
       const untranslated = Object.keys(messages.en.text).filter((key) =>
         messages[locale].text[key] === messages.en.text[key] && !(locale === "fr" && sharedFrenchTerms.has(key)),

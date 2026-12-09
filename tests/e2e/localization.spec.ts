@@ -161,7 +161,7 @@ test("language preference updates document metadata and persists in a browser co
   await expect(root).toHaveAttribute("lang", "en");
   await expect(root).toHaveAttribute("dir", "ltr");
 
-  await page.getByRole("button", { name: "Open Customizer" }).click();
+  await page.getByRole("button", { name: "Customize Your Dashboard" }).click();
   const dialog = page.getByRole("dialog", { name: "Customize Ember" });
   const language = dialog.locator("#workspace-language");
   await expect(language).toHaveValue("en");

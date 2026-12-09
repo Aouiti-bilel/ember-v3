@@ -63,7 +63,7 @@ test("locale direction mirrors shell, calendar, navigation drawer, and Customize
     expect(tabletSidebar!.x).toBe(rtl ? 828 : 0);
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
-    const customizerButton = page.getByRole("button", { name: locale === "ar" ? "فتح التخصيص" : locale === "fr" ? "Ouvrir la personnalisation" : "Open Customizer" });
+    const customizerButton = page.getByRole("button", { name: locale === "ar" ? "تخصيص لوحة التحكم" : locale === "fr" ? "Personnaliser votre tableau de bord" : "Customize Your Dashboard" });
     await customizerButton.click();
     const customizer = page.getByRole("dialog");
     await expect(customizer).toBeVisible();
@@ -93,7 +93,8 @@ test("locale direction mirrors shell, calendar, navigation drawer, and Customize
 
     if (locale === "ar") {
       await page.screenshot({ path: "test-results/rtl-ar-mobile-dashboard.png", fullPage: true });
-      await page.getByRole("button", { name: "فتح التخصيص" }).click();
+      await page.getByRole("button", { name: "فتح قائمة التنقل" }).click();
+      await page.getByRole("button", { name: "تخصيص لوحة التحكم" }).click();
       const mobileCustomizer = page.getByRole("dialog");
       await expect(mobileCustomizer).toBeVisible();
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

@@ -4,6 +4,7 @@ import { getRequestLocale } from "@/i18n/server";
 import { translate } from "@/i18n/messages";
 import { formatDateTime, formatNumber } from "@/i18n/config";
 import { translateEnum } from "@/i18n/messages";
+import { DashboardEmptyIllustration } from "./dashboard-empty-illustration";
 
 export async function TodayAppointments({ appointments }: { appointments: DashboardData["todayAppointments"] }) {
   const locale = await getRequestLocale();
@@ -18,7 +19,7 @@ export async function TodayAppointments({ appointments }: { appointments: Dashbo
         <span className="appointment-total">{formatNumber(locale, appointments.length)} {t("appointments")}</span>
       </div>
       <div className="appointment-list" role="list" aria-label={t("Today's appointments")}>
-        {appointments.length === 0 && <div className="dashboard-empty-state"><span className="dashboard-empty-icon"><Icon name="calendar" /></span><p>{t("No appointments today")}</p></div>}
+        {appointments.length === 0 && <div className="dashboard-empty-state dashboard-empty-state-appointments" role="listitem"><DashboardEmptyIllustration kind="appointments" /><p>{t("No appointments today")}</p></div>}
         {appointments.map((appointment) => (
           <article className="appointment-row" role="listitem" key={appointment.id}>
             <time className="appointment-time bidi-isolate" dir="auto" lang={locale} dateTime={appointment.date.toISOString()}>{formatDateTime(locale, appointment.date, { timeStyle: "short" })}</time>

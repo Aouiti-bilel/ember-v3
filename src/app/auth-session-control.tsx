@@ -7,7 +7,7 @@ import { useLocale } from "@/i18n/locale-provider";
 import { translate } from "@/i18n/messages";
 import { authClient } from "@/lib/auth-client";
 
-export function AuthSessionControl() {
+export function AuthSessionControl({ compactProfile = false }: { compactProfile?: boolean }) {
   const { locale } = useLocale();
   const router = useRouter();
   const { data: session, isPending, error, refetch } = authClient.useSession();
@@ -51,6 +51,26 @@ export function AuthSessionControl() {
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10 17l5-5-5-5M15 12H3" /><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" /></svg>
         <span>{t("Sign in")}</span>
       </Link>
+    );
+  }
+
+  if (compactProfile) {
+    const displayName = session.user.name || session.user.email;
+    return (
+      <details className="doctor-profile-dropdown">
+        <summary className="doctor-profile-trigger" aria-label={`${t("Doctor profile")}: ${displayName}`} title={displayName}>
+          <span className="doctor-profile-avatar" aria-hidden="true">{displayName.trim().slice(0, 1).toLocaleUpperCase()}</span>
+          <span className="doctor-profile-name">{displayName}</span>
+        </summary>
+        <div className="doctor-profile-menu">
+          <strong>{displayName}</strong>
+          <small dir="ltr">{session.user.email}</small>
+          <button className="doctor-profile-signout" type="button" onClick={handleSignOut} disabled={signingOut}>
+            {signingOut ? t("Signing out…") : t("Sign out")}
+          </button>
+          {signOutError && <span className="auth-sign-out-error" role="alert">{t("Could not sign out. Please try again.")}</span>}
+        </div>
+      </details>
     );
   }
 

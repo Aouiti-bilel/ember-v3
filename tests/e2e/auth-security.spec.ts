@@ -96,6 +96,7 @@ test("session survives refresh, then sign-out revokes it", async ({ browser, bas
     return (await response.json())?.user?.email ?? null;
   }).toBe("cabinet.e2e@example.test");
 
+  await page.locator(".doctor-profile-trigger").click();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
   const afterSignOut = await page.request.get(`${baseURL}/api/auth/get-session`);

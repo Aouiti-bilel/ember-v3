@@ -17,9 +17,10 @@ test("sidebar adapts across desktop and tablet while retaining route states", as
   const sidebar = page.getByRole("complementary", { name: "Ember application sidebar" });
   const pageContext = page.locator(".app-page-context");
   await expect(pageContext).toHaveText("Dashboard");
-  await expect(page.getByRole("link", { name: "Clinic settings" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Open Customizer" })).toBeEnabled();
-  await expect(page.getByText("Shared cabinet")).toBeVisible();
+  await expect(page.getByRole("img", { name: "Notifications" })).toBeVisible();
+  await expect(page.locator(".doctor-profile-dropdown")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Customize Your Dashboard" })).toBeEnabled();
+  await expect(page.locator(".topbar-settings, .topbar-customizer, .topbar-cabinet")).toHaveCount(0);
   await expect(sidebar).toHaveCSS("width", "248px");
   await page.screenshot({ path: "test-results/navigation-desktop.png", fullPage: true });
 
@@ -65,10 +66,9 @@ test("mobile navigation drawer supports keyboard, focus return, scroll lock, and
   const pageContext = page.locator(".app-page-context");
   await expect(sidebar).toBeHidden();
   await expect(menuButton).toBeVisible();
-  await expect(page.locator(".app-topbar")).toHaveCSS("height", "56px");
-  await expect(page.getByRole("link", { name: "Clinic settings" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Open Customizer" })).toBeEnabled();
-  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+  await expect(page.locator(".app-topbar")).toHaveCSS("height", "58px");
+  await expect(page.getByRole("img", { name: "Notifications" })).toBeVisible();
+  await expect(page.locator(".doctor-profile-trigger")).toBeVisible();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
   await page.keyboard.press("Tab");
@@ -83,6 +83,7 @@ test("mobile navigation drawer supports keyboard, focus return, scroll lock, and
   await expect(drawer).toBeVisible();
   await expect(closeButton).toBeVisible();
   await expect(closeButton).toBeFocused();
+  await expect(drawer.getByRole("button", { name: "Customize Your Dashboard" })).toBeVisible();
   await expect.poll(() => page.evaluate(() => [document.documentElement.style.overflow, document.body.style.overflow])).toEqual(["hidden", "hidden"]);
   await page.waitForTimeout(220);
   await page.screenshot({ path: "test-results/navigation-mobile-drawer.png", fullPage: true });

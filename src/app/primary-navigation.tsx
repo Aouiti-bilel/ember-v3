@@ -52,6 +52,8 @@ export function PrimaryNavigation({ children }: { children: ReactNode }) {
   const [customizerOpen, setCustomizerOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const customizerButtonRef = useRef<HTMLButtonElement>(null);
+  const sidebarCustomizerButtonRef = useRef<HTMLButtonElement>(null);
+  const customizerReturnFocusRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
 
@@ -147,7 +149,7 @@ export function PrimaryNavigation({ children }: { children: ReactNode }) {
         </Link>
         {renderNavigation("app-navigation-desktop")}
         <div className="sidebar-bottom">
-          <button className="sidebar-customize" type="button" onClick={() => setCustomizerOpen(true)}>
+          <button className="sidebar-customize" type="button" ref={sidebarCustomizerButtonRef} onClick={() => { customizerReturnFocusRef.current = sidebarCustomizerButtonRef.current; setCustomizerOpen(true); }}>
             <Icon name="sparkle" /><span>{translate(locale, "Customize Your Dashboard")}</span><Icon name="chevron" />
           </button>
           <div className="sidebar-profile" aria-label={translate(locale, "Doctor profile")}>
@@ -174,11 +176,16 @@ export function PrimaryNavigation({ children }: { children: ReactNode }) {
               </button>
             </header>
             <h2 id="mobile-drawer-title" className="mobile-drawer-title">{translate(locale, "Navigation")}</h2>
-            <div className="mobile-drawer-navigation">{renderNavigation("app-navigation-mobile")}</div>
+            <div className="mobile-drawer-navigation">
+              {renderNavigation("app-navigation-mobile")}
+              <button className="mobile-drawer-customize" type="button" onClick={() => { customizerReturnFocusRef.current = menuButtonRef.current; setMobileOpen(false); setCustomizerOpen(true); }}>
+                <Icon name="sparkle" /><span>{translate(locale, "Customize Your Dashboard")}</span>
+              </button>
+            </div>
           </aside>
         </div>
       )}
-      {customizerOpen && <CustomizerPanel open onClose={() => setCustomizerOpen(false)} returnFocusRef={customizerButtonRef} />}
+      {customizerOpen && <CustomizerPanel open onClose={() => setCustomizerOpen(false)} returnFocusRef={pathname === "/dashboard" ? customizerReturnFocusRef : customizerButtonRef} />}
     </>
   );
 }

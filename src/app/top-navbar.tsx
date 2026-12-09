@@ -18,6 +18,7 @@ type TopNavbarProps = {
 
 export function TopNavbar({ currentPage, clinicSettingsActive, onOpenMenu, menuButtonRef, menuExpanded, onOpenCustomizer, customizerButtonRef, customizerExpanded }: TopNavbarProps) {
   const { locale } = useLocale();
+  const isDashboard = currentPage === "Dashboard";
   return (
     <header className="app-topbar">
       <button className="mobile-menu-button" type="button" ref={menuButtonRef} aria-label={translate(locale, "Open navigation menu")} aria-haspopup="dialog" aria-expanded={menuExpanded} aria-controls="mobile-navigation-drawer" onClick={onOpenMenu}>
@@ -28,19 +29,24 @@ export function TopNavbar({ currentPage, clinicSettingsActive, onOpenMenu, menuB
         <span>{translate(locale, currentPage)}</span>
       </div>
       <div className="app-topbar-actions">
-        <Link className={`topbar-action topbar-settings${clinicSettingsActive ? " topbar-action-active" : ""}`} href="/clinic-hours" aria-label={translate(locale, "Clinic settings")} aria-current={clinicSettingsActive ? "page" : undefined} title={translate(locale, "Clinic settings")}>
-          <Icon name="settings" />
-          <span>{translate(locale, "Clinic settings")}</span>
-        </Link>
-        <button className="topbar-action topbar-customizer" type="button" ref={customizerButtonRef} aria-haspopup="dialog" aria-expanded={customizerExpanded} aria-label={translate(locale, "Open Customizer")} title={translate(locale, "Open Customizer")} onClick={onOpenCustomizer}>
-          <Icon name="sparkle" />
-          <span>{translate(locale, "Customizer")}</span>
-        </button>
-        <span className="topbar-cabinet" aria-label={translate(locale, "Shared cabinet")}>
-          <span className="topbar-cabinet-indicator" aria-hidden="true" />
-          <span>{translate(locale, "Shared cabinet")}</span>
-        </span>
-        <AuthSessionControl />
+        {isDashboard ? <>
+          <span className="topbar-notifications" role="img" aria-label={translate(locale, "Notifications")} title={translate(locale, "Notifications")}><Icon name="bell" /></span>
+          <AuthSessionControl compactProfile />
+        </> : <>
+          <Link className={`topbar-action topbar-settings${clinicSettingsActive ? " topbar-action-active" : ""}`} href="/clinic-hours" aria-label={translate(locale, "Clinic settings")} aria-current={clinicSettingsActive ? "page" : undefined} title={translate(locale, "Clinic settings")}>
+            <Icon name="settings" />
+            <span>{translate(locale, "Clinic settings")}</span>
+          </Link>
+          <button className="topbar-action topbar-customizer" type="button" ref={customizerButtonRef} aria-haspopup="dialog" aria-expanded={customizerExpanded} aria-label={translate(locale, "Open Customizer")} title={translate(locale, "Open Customizer")} onClick={onOpenCustomizer}>
+            <Icon name="sparkle" />
+            <span>{translate(locale, "Customizer")}</span>
+          </button>
+          <span className="topbar-cabinet" aria-label={translate(locale, "Shared cabinet")}>
+            <span className="topbar-cabinet-indicator" aria-hidden="true" />
+            <span>{translate(locale, "Shared cabinet")}</span>
+          </span>
+          <AuthSessionControl />
+        </>}
       </div>
     </header>
   );

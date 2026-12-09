@@ -5,12 +5,13 @@ import { getRequestLocale } from "@/i18n/server";
 import { translate } from "@/i18n/messages";
 import { formatDateTime, formatNumber } from "@/i18n/config";
 import { translateEnum } from "@/i18n/messages";
+import { DashboardEmptyIllustration } from "./dashboard-empty-illustration";
 
 export async function NextConsultationCard({ appointment }: { appointment: DashboardData["nextConsultation"] }) {
   const locale = await getRequestLocale();
   const t = (text: string) => translate(locale, text);
   if (!appointment) {
-    return <section className="next-card next-card-empty" aria-labelledby="next-title"><div className="next-topline"><span className="next-symbol"><Icon name="calendar" /></span><span className="next-label">{t("UP NEXT")}</span></div><h2 id="next-title">{t("Next consultation")}</h2><div className="dashboard-empty-state"><span className="dashboard-empty-icon"><Icon name="clock" /></span><p>{t("No upcoming appointments")}</p></div><Link className="next-link" href="/calendar">{t("View calendar")} <Icon name="arrow" /></Link></section>;
+    return <section className="next-card next-card-empty" aria-labelledby="next-title"><div className="next-topline"><span className="next-symbol"><Icon name="calendar" /></span><span className="next-label">{t("UP NEXT")}</span></div><h2 id="next-title">{t("Next consultation")}</h2><div className="dashboard-empty-state"><DashboardEmptyIllustration kind="consultation" /><p>{t("No consultation planned")}</p><Link className="next-link" href="/calendar">{t("Open agenda")} <Icon name="arrow" /></Link></div></section>;
   }
   return (
     <section className="next-card" aria-labelledby="next-title">
@@ -62,7 +63,7 @@ export async function WaitingRoomSummary({ patients }: { patients: DashboardData
       </div>
       <p className="waiting-caption">{t("Patients ready for their consultation")}</p>
       <ul className="waiting-list">
-        {patients.length === 0 && <li className="waiting-empty-state"><span className="dashboard-empty-icon"><Icon name="people" /></span><span>{t("No patients waiting")}</span></li>}
+        {patients.length === 0 && <li className="waiting-empty-state"><DashboardEmptyIllustration kind="waiting" /><span>{t("No patients waiting")}</span></li>}
         {patients.map((patient) => (
           <li className="waiting-person" key={patient.id}>
             <span className={`avatar avatar-${patient.color}`} dir="ltr">{patient.initials}</span>
