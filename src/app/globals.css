@@ -1116,14 +1116,14 @@ html[dir="rtl"] .patient-page-arrow { transform: scaleX(-1); }
 .app-main-dashboard .topbar-settings { display: none; }
 .mobile-brand { display: none; }
 .dashboard-shell { width: min(100%, var(--content-width-dashboard)); padding: 18px clamp(20px, 3.4vw, 52px) 28px; }
-.medical-hero { min-height: 154px; border: 0; border-radius: 17px; padding: 24px 30px; color: #fff; background: linear-gradient(100deg, rgba(24,66,51,.97), rgba(46,91,68,.85) 65%, rgba(55,99,72,.56)), radial-gradient(ellipse at 83% 80%, #6b8656, #254b3b 60%); box-shadow: 0 12px 28px rgba(38,72,52,.14); }
+.medical-hero { display: grid; min-height: 154px; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(24px, 4vw, 62px); border: 0; border-radius: 17px; padding: 24px 30px; color: #fff; background: linear-gradient(100deg, rgba(24,66,51,.97), rgba(46,91,68,.85) 65%, rgba(55,99,72,.56)), radial-gradient(ellipse at 83% 80%, #6b8656, #254b3b 60%); box-shadow: 0 12px 28px rgba(38,72,52,.14); }
 .medical-hero h1 { margin: 2px 0 5px; color: #fffdf4; font-family: Georgia, "Times New Roman", serif; font-size: clamp(28px, 2.8vw, 38px); font-weight: 500; letter-spacing: -.035em; }
 .medical-hero h1 > span { color: #f0cd82; }
 .eyebrow { display: none; }
 .hero-description { color: rgba(255,255,246,.82); font-size: 13px; }
-.hero-date { margin-top: 12px; color: #fff7df; font-size: 11px; }
-.date-mark { border-color: rgba(255,255,255,.25); color: #fff6dd; background: rgba(255,255,255,.13); }
-.hero-botanical { position: absolute; inset-block: 0; inset-inline-end: 6%; width: 290px; opacity: .7; }
+.hero-date { position: relative; z-index: 1; display: flex; max-width: 330px; align-items: center; justify-self: end; gap: 9px; margin: 0 clamp(45px, 8vw, 118px) 0 0; color: #fff7df; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.hero-date-icon { width: 18px; height: 18px; flex: 0 0 auto; }
+.hero-botanical { position: absolute; z-index: 0; inset-block: 0; inset-inline-end: 0; width: 23%; min-width: 205px; opacity: .68; pointer-events: none; }
 .hero-botanical::before { position: absolute; inset-inline-start: 54%; bottom: -42%; width: 2px; height: 125%; background: linear-gradient(transparent, #c4d6a7); content: ""; transform: rotate(24deg); transform-origin: bottom; }
 .hero-botanical span { position: absolute; width: 73px; height: 31px; border: 1px solid rgba(221,231,193,.48); border-radius: 100% 0 100% 0; background: linear-gradient(135deg, rgba(192,212,159,.76), rgba(105,143,99,.28)); transform: rotate(-32deg); }
 .hero-botanical span:nth-child(1) { top: 16%; left: 28%; }
@@ -1192,11 +1192,12 @@ html[dir="rtl"] .patient-page-arrow { transform: scaleX(-1); }
   .app-main-dashboard .topbar-auth-action, .app-main-dashboard .auth-session-control { display: none; }
   .app-main-dashboard .topbar-action { width: 34px; min-height: 34px; border-color: transparent; background: transparent; }
   .dashboard-shell { padding: 7px 13px 24px; }
-  .medical-hero { min-height: 151px; border-radius: 15px; padding: 19px; }
+  .medical-hero { display: block; min-height: 162px; border-radius: 15px; padding: 18px 19px; }
   .medical-hero h1 { max-width: 240px; font-size: 25px; }
   .hero-description { max-width: 220px; font-size: 11px; line-height: 1.5; }
-  .hero-date { margin-top: 9px; font-size: 10px; }
-  .hero-botanical { inset-inline-end: -91px; width: 230px; opacity: .42; }
+  .hero-date { width: fit-content; max-width: 100%; justify-self: auto; gap: 7px; margin: 11px 0 0; font-size: 10px; }
+  .hero-date-icon { width: 15px; height: 15px; }
+  .hero-botanical { inset-inline-end: -91px; width: 230px; min-width: 0; opacity: .34; }
   .hero-botanical span { width: 59px; height: 25px; }
   .metrics-grid { grid-template-columns: minmax(0,1fr); gap: 8px; margin-top: 10px; }
   .metric-card { min-height: 67px; grid-template-columns: 40px minmax(0,1fr); padding: 9px 12px; }

@@ -52,6 +52,10 @@ test("dashboard shows the clinic overview with four data-backed KPIs and a respo
   await expect(page.locator(".app-shell-dashboard .app-sidebar")).toBeVisible();
   await expect(page.locator(".dashboard-feature-grid .chart-panel")).toBeVisible();
   await expect(page.locator(".dashboard-feature-grid .next-card")).toBeVisible();
+  await expect(page.locator(".hero-date-icon")).toBeVisible();
+  const desktopHero = await page.locator(".medical-hero").evaluate((element) => ({ copy: element.querySelector(".hero-copy")!.getBoundingClientRect().toJSON(), date: element.querySelector(".hero-date")!.getBoundingClientRect().toJSON() }));
+  expect(desktopHero.date.x).toBeGreaterThan(desktopHero.copy.right);
+  expect(Math.abs((desktopHero.date.y + desktopHero.date.height / 2) - (desktopHero.copy.y + desktopHero.copy.height / 2))).toBeLessThan(24);
 
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator(".mobile-brand")).toBeVisible();
@@ -59,4 +63,6 @@ test("dashboard shows the clinic overview with four data-backed KPIs and a respo
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   const mobilePositions = await page.locator(".metric-card, .chart-panel, .next-card, .appointments-panel, .waiting-panel").evaluateAll((cards) => cards.map((card) => card.getBoundingClientRect().top));
   expect(mobilePositions).toEqual([...mobilePositions].sort((a, b) => a - b));
+  const mobileHero = await page.locator(".medical-hero").evaluate((element) => ({ copy: element.querySelector(".hero-copy")!.getBoundingClientRect().toJSON(), date: element.querySelector(".hero-date")!.getBoundingClientRect().toJSON() }));
+  expect(mobileHero.date.y).toBeGreaterThanOrEqual(mobileHero.copy.bottom);
 });
