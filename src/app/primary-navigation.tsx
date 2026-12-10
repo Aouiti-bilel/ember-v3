@@ -17,6 +17,7 @@ const primaryItems = [
   { href: "/appointments", label: "Appointments", icon: "calendar" },
   { href: "/patients", label: "Patients", icon: "people" },
   { href: "/calendar", label: "Calendar", icon: "calendar" },
+  { href: "/documentation", label: "Documentation", icon: "book" },
   { href: "/clinic-hours", label: "Clinic Hours", icon: "clock" },
   { href: "/waiting-room", label: "Waiting Room", icon: "clock" },
 ] as const;
@@ -31,6 +32,7 @@ function isActiveRoute(pathname: string, href: string) {
 function currentPageContext(pathname: string) {
   if (pathname === "/dashboard") return "Dashboard";
   if (pathname === "/calendar") return "Calendar";
+  if (pathname === "/documentation") return "Documentation";
   if (pathname === "/appointments") return "Appointments";
   if (pathname === "/appointments/new") return "New appointment";
   if (pathname.startsWith("/appointments/") && pathname.endsWith("/edit")) return "Edit appointment";

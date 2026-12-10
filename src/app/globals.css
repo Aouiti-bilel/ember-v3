@@ -1967,6 +1967,79 @@ html[data-theme="dark"] .app-main .button-secondary:hover { background: var(--su
 /* One forest navigation system across the authenticated Ember workspace */
 .app-shell .app-sidebar { border: 0; background: linear-gradient(180deg, #21483a, #1c3d32 60%, #244a3c); color: #f5f4e9; }
 .app-shell .app-sidebar .app-brand { margin-bottom: 36px; color: #fffdf3; }
+
+/* Month-only appointment density and overflow details. */
+.calendar-month .calendar-day { height: 110px; min-height: 110px; }
+.calendar-month .calendar-day ul { max-height: none; overflow: visible; gap: 2px; margin-top: 4px; }
+.calendar-month .calendar-day li > a { display: flex; min-height: 12px; align-items: center; gap: 4px; border-radius: 4px; padding: 1px 4px; font-size: 8px; line-height: 1.2; }
+.calendar-month .calendar-day li time { flex: 0 0 auto; font-size: 8px; }
+.calendar-month .calendar-day li strong { min-width: 0; flex: 1 1 auto; font-size: 8px; }
+.calendar-month .calendar-day li span { display: none; }
+.calendar-month .calendar-more-button { display: flex; max-width: 100%; align-items: center; gap: 3px; border: 0; margin-top: 2px; padding: 0 2px; color: var(--accent-strong); background: transparent; font: inherit; font-size: 9px; font-weight: 750; line-height: 1.2; text-align: start; cursor: pointer; }
+.calendar-month .calendar-more-button:hover { text-decoration: underline; text-underline-offset: 2px; }
+.calendar-more-button:focus-visible, .calendar-overflow-close:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.calendar-overflow-dialog { position: fixed; inset: 0; width: min(520px, calc(100vw - 28px)); max-width: none; max-height: min(82dvh, 680px); overflow: hidden; border: 1px solid var(--line); border-radius: 16px; margin: auto; padding: 0; color: var(--ink); background: var(--paper); box-shadow: var(--shadow-card); }
+.calendar-overflow-dialog::backdrop { background: rgba(18, 34, 28, .42); backdrop-filter: blur(2px); }
+.calendar-overflow-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); padding: 20px 21px 16px; }
+.calendar-overflow-header h2 { margin: 4px 0 0; color: var(--ink); font-size: 21px; line-height: 1.2; }
+.calendar-overflow-close { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border: 1px solid var(--line); border-radius: 9px; color: var(--muted); background: var(--surface-raised); font: inherit; font-size: 22px; line-height: 1; cursor: pointer; }
+.calendar-overflow-list { display: grid; max-height: calc(min(82dvh, 680px) - 83px); gap: 8px; overflow: auto; overscroll-behavior: contain; margin: 0; padding: 16px 20px 20px; list-style: none; }
+.calendar-overflow-list li { min-width: 0; }
+.calendar-overflow-list .calendar-event { min-height: 72px; }
+@media (max-width: 767px) {
+  .calendar-month .calendar-day { height: 78px; min-height: 78px; }
+  .calendar-month .calendar-more-button { gap: 2px; margin-top: 1px; font-size: 8px; }
+  .calendar-overflow-header { padding: 17px 16px 14px; }
+  .calendar-overflow-header h2 { font-size: 19px; }
+  .calendar-overflow-list { max-height: calc(82dvh - 72px); padding: 12px 14px 16px; }
+}
+@media (max-width: 420px) {
+  .calendar-month .calendar-day { height: 68px; min-height: 68px; }
+  .calendar-month .calendar-day-mobile-summary { margin-top: 4px; }
+}
+
+/* Staff-facing Ember guide */
+.documentation-page .patient-page-header { margin-bottom: 21px; }
+.documentation-page .patient-page-header h1 { color: var(--ink); }
+.documentation-layout { display: grid; grid-template-columns: minmax(190px, .32fr) minmax(0, 1fr); align-items: start; gap: 18px; }
+.documentation-toc { position: sticky; top: 84px; min-width: 0; border: 1px solid var(--line); border-radius: 14px; padding: 15px; background: var(--paper); box-shadow: var(--shadow-card); }
+.documentation-toc-title { display: block; margin: 0 0 9px; color: var(--muted); font-size: 11px; font-weight: 750; }
+.documentation-toc ul { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.documentation-toc a { display: block; border-radius: 8px; padding: 7px 8px; color: var(--ink); font-size: 11px; font-weight: 600; line-height: 1.35; text-decoration: none; }
+.documentation-toc a:hover { color: var(--accent-strong); background: var(--accent-soft); }
+.documentation-content { display: grid; min-width: 0; gap: 12px; }
+.documentation-availability { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; border: 1px solid var(--line); border-radius: 14px; padding: 13px; background: var(--surface-subtle); }
+.documentation-availability > div { min-width: 0; border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; background: var(--paper); }
+.documentation-status, .documentation-section-status { display: inline-flex; width: fit-content; align-items: center; border-radius: 999px; padding: 4px 8px; font-size: 9px; font-weight: 750; }
+.documentation-status-available, .documentation-section-status { color: var(--accent-strong); background: var(--accent-soft); }
+.documentation-status-planned { color: var(--muted); background: var(--surface-subtle); }
+.documentation-availability p { margin: 7px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.documentation-section { min-width: 0; scroll-margin-top: 84px; border: 1px solid var(--line); border-radius: 15px; padding: 19px 21px; background: var(--paper); box-shadow: var(--shadow-card); }
+.documentation-section-heading { display: flex; align-items: center; gap: 9px; }
+.documentation-section h2 { margin: 0; color: var(--ink); font-size: clamp(17px, 2vw, 21px); line-height: 1.25; }
+.documentation-section > p { margin: 10px 0 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
+.documentation-section > :is(ul, ol) { display: grid; gap: 7px; margin: 12px 0 0; padding-inline-start: 21px; color: var(--ink); font-size: 11px; line-height: 1.55; }
+.documentation-section li::marker { color: var(--accent); font-weight: 750; }
+.documentation-action { display: inline-flex; min-height: 34px; align-items: center; gap: 8px; margin-top: 13px; color: var(--accent-strong); font-size: 11px; font-weight: 750; text-decoration: none; }
+.documentation-action:hover { text-decoration: underline; text-underline-offset: 3px; }
+.documentation-action:focus-visible, .documentation-toc a:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+@media (max-width: 900px) {
+  .documentation-layout { grid-template-columns: minmax(0, 1fr); }
+  .documentation-toc { position: static; }
+  .documentation-toc ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .documentation-page { width: min(100% - 24px, var(--content-width-wide-page)); padding-top: 20px; }
+  .documentation-layout { gap: 12px; }
+  .documentation-toc { padding: 12px; }
+  .documentation-availability { grid-template-columns: minmax(0, 1fr); padding: 9px; }
+  .documentation-section { padding: 16px 15px; }
+  .documentation-section-heading { align-items: flex-start; flex-direction: column; gap: 8px; }
+}
+html[data-theme="dark"] .documentation-toc,
+html[data-theme="dark"] .documentation-availability,
+html[data-theme="dark"] .documentation-section { border-color: var(--line); background: var(--paper); box-shadow: none; }
+html[data-theme="dark"] .documentation-availability > div { border-color: var(--line); background: var(--surface-raised); }
 .app-shell .app-sidebar .app-brand-mark { width: 31px; height: 31px; border-radius: 0; color: #d8e4c8; background: transparent; }
 .app-shell .app-sidebar .app-brand-mark svg { width: 30px; height: 30px; }
 .app-shell .app-sidebar .app-brand-name { font-family: Georgia, "Times New Roman", serif; font-size: 23px; font-weight: 600; letter-spacing: -.04em; }

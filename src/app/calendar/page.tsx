@@ -8,6 +8,7 @@ import { formatDateTime } from "@/i18n/config";
 import { getRequestLocale } from "@/i18n/server";
 import { translate } from "@/i18n/messages";
 import { requireAuthenticatedSession } from "@/lib/auth-server";
+import { MonthOverflowDialog } from "./month-overflow-dialog";
 
 export const dynamic = "force-dynamic";
 
@@ -145,14 +146,33 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
       {view === "month" && <div className="calendar-weekday-headings">{(locale === "ar" ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] : ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]).map((day) => <span key={day}>{t(day)}</span>)}</div>}
       {dayKeys.map((key) => {
         const dailyAppointments = appointmentsByDay.get(key) ?? [];
-        const visibleAppointments = view === "month" ? dailyAppointments.slice(0, 1) : view === "week" ? dailyAppointments.slice(0, 3) : dailyAppointments;
+        const visibleAppointments = view === "month" ? dailyAppointments.slice(0, 5) : view === "week" ? dailyAppointments.slice(0, 3) : dailyAppointments;
         const moreAppointments = dailyAppointments.length - visibleAppointments.length;
         const inMonth = key.slice(0, 7) === `${year}-${String(month).padStart(2, "0")}`;
         return <div className={`calendar-day ${view === "month" && !inMonth ? "calendar-day-outside" : ""}`} key={key}>
           <h2><Link className="calendar-day-date" href={`/calendar?view=day&date=${key}`}><time dateTime={key} dir="auto" className="bidi-isolate">{localDateLabel(locale, key, view === "month" ? { day: "numeric" } : { weekday: "long", month: "short", day: "numeric" })}</time></Link></h2>
           {view === "month" && dailyAppointments.length > 0 && <Link className="calendar-day-mobile-summary" href={`/calendar?view=day&date=${key}`} aria-label={`${localDateLabel(locale, key, { dateStyle: "full" })}: ${dailyAppointments.length} ${t("appointment records")}`}><span aria-hidden="true" className="calendar-day-mobile-dot" />{dailyAppointments.length}</Link>}
           {dailyAppointments.length === 0 ? view === "week" && <p className="calendar-no-appointments">{t("No appointments")}</p> : <ul>{visibleAppointments.map((appointment) => <li key={appointment.id}><Link className={`calendar-day-event calendar-day-event-${appointment.status.toLowerCase().replaceAll("_", "-")}`} href={`/appointments/${appointment.id}`}><time dir="auto" lang={locale} className="bidi-isolate">{formatDateTime(locale, appointment.date, { timeStyle: "short" })}</time><strong dir="auto">{appointment.patient.fullName}</strong><span>{formatAppointmentDuration(appointment.durationMinutes)} · {t(statusLabels[appointment.status])}</span></Link></li>)}</ul>}
-          {moreAppointments > 0 && <Link className="calendar-more-link" href={`/calendar?view=day&date=${key}`}>+{moreAppointments} {t("more appointments")}</Link>}
+          {view === "month" && moreAppointments > 0 && <MonthOverflowDialog
+            id={`calendar-overflow-${key}`}
+            dateLabel={localDateLabel(locale, key, { dateStyle: "full" })}
+            title={t("More appointments")}
+            moreLabel={t("more appointments")}
+            moreVisualLabel={t("more")}
+            closeLabel={t("Close")}
+            appointments={dailyAppointments.slice(5).map((appointment) => {
+              const endsAt = new Date(appointment.date.getTime() + appointment.durationMinutes * 60_000);
+              return {
+                id: appointment.id,
+                statusClass: appointment.status.toLowerCase().replaceAll("_", "-"),
+                startLabel: formatDateTime(locale, appointment.date, { timeStyle: "short" }),
+                endLabel: formatDateTime(locale, endsAt, { timeStyle: "short" }),
+                patientName: appointment.patient.fullName,
+                durationLabel: formatAppointmentDuration(appointment.durationMinutes),
+                statusLabel: t(statusLabels[appointment.status]),
+              };
+            })}
+          />}
         </div>;
       })}
     </section>}
