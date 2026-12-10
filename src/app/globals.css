@@ -1905,6 +1905,65 @@ html[data-theme="dark"] .app-main .patient-eyebrow { color: var(--muted); }
 html[data-theme="dark"] .app-main .button-secondary { border-color: var(--line); color: var(--ink); background: var(--surface-raised); }
 html[data-theme="dark"] .app-main .button-secondary:hover { background: var(--surface-subtle); }
 
+/* Calendar layout refinements: keep the workspace header in flow and give the
+   calendar controls explicit room at each breakpoint. */
+.calendar-page { padding-top: 26px; }
+.calendar-page .patient-page-header { margin-bottom: 20px; }
+.calendar-page .patient-back { margin-bottom: 12px; }
+.calendar-page .patient-page-header h1 { margin-top: 5px; line-height: 1.12; }
+.calendar-toolbar, .calendar-period-controls { min-width: 0; }
+.calendar-period-controls form { display: grid; grid-template-columns: minmax(0, 1fr) auto; min-width: 0; }
+.calendar-period-controls input { width: 100%; }
+.calendar-create-links > a { white-space: nowrap; }
+.calendar-day-view-heading { align-items: center; }
+.calendar-day-columns { gap: 20px; }
+.calendar-slot-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); }
+
+@media (max-width: 900px) {
+  .calendar-toolbar { grid-template-columns: minmax(0, 1fr); }
+  .calendar-view-switch { justify-self: start; }
+  .calendar-period-controls { justify-self: stretch; }
+  .calendar-create-links { grid-column: 1; justify-self: stretch; }
+}
+
+@media (max-width: 767px) {
+  .calendar-page { width: min(100% - 24px, 1680px); padding-top: 16px; }
+  .calendar-page .patient-page-header { margin-bottom: 14px; }
+  .calendar-page .patient-back { margin-bottom: 8px; font-size: 12px; }
+  .calendar-page .patient-page-header h1 { font-size: clamp(27px, 7vw, 34px); }
+  .calendar-page .patient-page-header p { max-width: 42ch; font-size: 12px; line-height: 1.5; }
+  .calendar-toolbar { gap: 9px; }
+  .calendar-period-controls { display: grid; width: 100%; grid-template-columns: 36px minmax(0, 1fr) 36px auto; gap: 5px; }
+  .calendar-period-controls form { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr) auto; gap: 5px; }
+  .calendar-period-controls input { min-width: 0; width: 100%; padding-inline: 5px; }
+  .calendar-period-controls .button { width: 36px; min-width: 36px; padding-inline: 0; }
+  .calendar-period-controls form .button { width: auto; min-width: 0; padding-inline: 9px; }
+  .calendar-today-link { padding-inline: 9px; }
+  .calendar-create-links { gap: 8px; }
+  .calendar-create-links .button { padding-inline: 11px; }
+  .calendar-day-view-heading { align-items: flex-start; flex-direction: column; gap: 10px; padding: 16px; }
+  .calendar-day-view-heading h2 { font-size: clamp(19px, 5.5vw, 25px); line-height: 1.2; }
+  .calendar-day-count { white-space: normal; }
+  .calendar-day-columns { gap: 17px; padding: 16px 13px; }
+  .calendar-timeline { margin-top: 12px; }
+  .calendar-timeline-row { grid-template-columns: 48px minmax(0, 1fr); gap: 7px; }
+  .calendar-slot-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .calendar-grid { max-width: 100%; }
+  .calendar-day { overflow-wrap: anywhere; }
+}
+
+@media (max-width: 360px) {
+  .calendar-period-controls { grid-template-columns: 32px minmax(0, 1fr) 32px auto; gap: 4px; }
+  .calendar-period-controls > .button { width: 32px; min-width: 32px; }
+  .calendar-today-link { padding-inline: 7px; }
+  .calendar-create-links { align-items: stretch; }
+  .calendar-create-links > a:first-child { align-self: center; font-size: 10px; }
+}
+
+@media (min-width: 768px) { .calendar-page { scroll-margin-top: 84px; } }
+@media (max-width: 767px) { .calendar-page { scroll-margin-top: 66px; } }
+.app-main > .app-topbar { z-index: 30; }
+
 /* One forest navigation system across the authenticated Ember workspace */
 .app-shell .app-sidebar { border: 0; background: linear-gradient(180deg, #21483a, #1c3d32 60%, #244a3c); color: #f5f4e9; }
 .app-shell .app-sidebar .app-brand { margin-bottom: 36px; color: #fffdf3; }
