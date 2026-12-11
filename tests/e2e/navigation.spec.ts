@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 
-const destinations = [
+const destinations: { path: string; label: string; context?: string; navigationName?: string; expectedPath?: string }[] = [
   { path: "/dashboard", label: "Dashboard" },
   { path: "/calendar", label: "Calendar", context: "Calendar" },
-  { path: "/appointments", label: "Calendar", context: "Calendar", expectedPath: "/calendar" },
-  { path: "/appointments/new", label: "Calendar", context: "New appointment" },
+  { path: "/appointments", label: "Appointments", context: "Appointments" },
+  { path: "/appointments/new", label: "Appointments", context: "New appointment" },
   { path: "/patients", label: "Patients", context: "Patients" },
   { path: "/patients/new", label: "Patients", context: "Add patient" },
   { path: "/waiting-room", label: "Waiting Room", context: "Waiting Room" },
@@ -59,9 +59,9 @@ test("sidebar adapts across desktop and tablet while retaining route states", as
     else await expect(pageContext).toHaveCount(0);
   }
   await page.goto("/calendar");
-  const calendarLink = page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Calendar", exact: true });
-  await calendarLink.hover();
-  await expect.poll(() => calendarLink.evaluate((element) => getComputedStyle(element, "::after").opacity)).toBe("1");
+  const appointmentsLink = page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Appointments", exact: true });
+  await appointmentsLink.hover();
+  await expect.poll(() => appointmentsLink.evaluate((element) => getComputedStyle(element, "::after").opacity)).toBe("1");
 });
 
 test("mobile navigation drawer supports keyboard, focus return, scroll lock, and route selection", async ({ page }) => {
@@ -88,7 +88,7 @@ test("mobile navigation drawer supports keyboard, focus return, scroll lock, and
   const drawer = page.getByRole("dialog", { name: "Navigation" });
   const closeButton = drawer.getByRole("button", { name: "Close navigation menu" });
   const brandLink = drawer.getByRole("link", { name: "Ember dashboard" });
-  const workingHoursLink = drawer.getByRole("link", { name: "Working hours", exact: true });
+  const drawerCustomizer = drawer.getByRole("button", { name: "Customize Your Dashboard" });
   await expect(drawer).toBeVisible();
   await expect(closeButton).toBeVisible();
   await expect(closeButton).toBeFocused();
@@ -99,7 +99,7 @@ test("mobile navigation drawer supports keyboard, focus return, scroll lock, and
 
   await brandLink.focus();
   await page.keyboard.press("Shift+Tab");
-  await expect(workingHoursLink).toBeFocused();
+  await expect(drawerCustomizer).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(brandLink).toBeFocused();
   await closeButton.focus();

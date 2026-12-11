@@ -48,6 +48,7 @@ test("major application routes render with each supported locale", async ({ page
   const routes = [
     ["/dashboard", { en: "Dashboard", fr: "Tableau de bord", ar: "لوحة التحكم" }],
     ["/calendar", { en: "Calendar", fr: "Calendrier", ar: "التقويم" }],
+    ["/appointments", { en: "Appointments", fr: "Rendez-vous", ar: "المواعيد" }],
     ["/patients", { en: "Patients", fr: "Patients", ar: "المرضى" }],
     ["/waiting-room", { en: "Waiting Room", fr: "Salle d’attente", ar: "غرفة الانتظار" }],
     ["/clinic-hours", { en: "Clinic settings", fr: "Paramètres du cabinet", ar: "إعدادات العيادة" }],

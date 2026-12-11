@@ -22,7 +22,7 @@ test("patient, scheduled appointment, emergency arrival, queue priority, and ter
 
   console.log("[e2e step] apply dark theme and create patient");
   await page.goto("/dashboard");
-  await page.getByRole("button", { name: "Open Customizer" }).click();
+  await page.getByRole("button", { name: "Customize Your Dashboard" }).click();
   const customizer = page.getByRole("dialog", { name: "Customize Ember" });
   await customizer.locator("label.theme-option").filter({ hasText: "Dark" }).click();
   await customizer.getByRole("button", { name: "Close Customizer" }).click();
@@ -77,19 +77,19 @@ test("patient, scheduled appointment, emergency arrival, queue priority, and ter
   const appointmentDate = appointmentDateTime.slice(0, 10);
   await page.goto(`/appointments/new?date=${appointmentDate}`);
   await expect(page.locator(".app-page-context")).toHaveText("New appointment");
-  await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Calendar", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Appointments", exact: true })).toHaveAttribute("aria-current", "page");
   await expect(page.locator(".patient-form-card")).toHaveCSS("background-color", "rgb(25, 37, 31)");
   await page.locator('select[name="patientId"]').selectOption({ label: `${unique} Patient` });
-  await page.getByRole("radio", { name: /10:00–10:30 Available/ }).check();
+  await page.getByRole("radio", { name: /10:00 Available/ }).check();
   await page.getByRole("button", { name: "Book appointment" }).click();
   await expect(page.getByRole("heading", { name: `${unique} Patient` })).toBeVisible();
   const appointmentPath = new URL(page.url()).pathname;
   await expect(page.locator(".app-page-context")).toHaveText("Appointment");
-  await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Calendar", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Appointments", exact: true })).toHaveAttribute("aria-current", "page");
   await expect(page.locator(".patient-detail-card").first()).toHaveCSS("background-color", "rgb(25, 37, 31)");
   await page.goto(`${appointmentPath}/edit`);
   await expect(page.locator(".app-page-context")).toHaveText("Edit appointment");
-  await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Calendar", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Appointments", exact: true })).toHaveAttribute("aria-current", "page");
   await expect(page.locator(".patient-form-card")).toHaveCSS("background-color", "rgb(25, 37, 31)");
   await page.goto(appointmentPath);
   await page.getByRole("button", { name: "Waiting" }).click();

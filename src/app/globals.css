@@ -1986,6 +1986,69 @@ html[data-theme="dark"] .app-main .button-secondary:hover { background: var(--su
 .calendar-overflow-list { display: grid; max-height: calc(min(82dvh, 680px) - 83px); gap: 8px; overflow: auto; overscroll-behavior: contain; margin: 0; padding: 16px 20px 20px; list-style: none; }
 .calendar-overflow-list li { min-width: 0; }
 .calendar-overflow-list .calendar-event { min-height: 72px; }
+
+/* Appointment management reuses the workspace's forms, cards, and status colors. */
+.appointments-page { width: min(100% - 48px, 1320px); }
+.appointments-page-header { margin-bottom: 14px; }
+.appointments-page-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.appointments-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin-bottom: 12px; }
+.appointments-summary article { display: flex; min-width: 0; min-height: 66px; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 13px; background: var(--paper); box-shadow: var(--shadow-card); }
+.appointments-summary article span { color: var(--muted); font-size: 11px; font-weight: 700; }
+.appointments-summary article strong { color: var(--ink); font-size: 23px; font-variant-numeric: tabular-nums; }
+.appointments-filters { display: grid; grid-template-columns: repeat(2, minmax(130px, .8fr)) minmax(155px, .9fr) minmax(200px, 1.4fr) auto; align-items: end; gap: 9px; border: 1px solid var(--line); border-radius: 13px; margin-bottom: 10px; padding: 12px; background: var(--surface-subtle); }
+.appointments-filters label { display: grid; min-width: 0; gap: 5px; color: var(--muted); font-size: 10px; font-weight: 700; }
+.appointments-filters input, .appointments-filters select { width: 100%; min-width: 0; min-height: 40px; border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; color: var(--ink); background: var(--surface-raised); font: inherit; font-size: 12px; }
+.appointments-filters .button { min-height: 40px; white-space: nowrap; }
+.appointments-range-nav { display: flex; min-height: 42px; align-items: center; gap: 8px; margin-bottom: 9px; }
+.appointments-range-nav > span { margin-inline-start: auto; color: var(--muted); font-size: 12px; font-weight: 650; text-align: end; }
+.appointments-range-nav > .button { display: inline-grid; width: 38px; min-width: 38px; min-height: 36px; place-items: center; padding: 0; font-size: 19px; text-decoration: none; }
+.appointments-today-link { color: var(--accent-strong); font-size: 11px; font-weight: 750; text-decoration: none; }
+.appointments-today-link:hover, .appointments-footer-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.appointments-management-list { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); box-shadow: var(--shadow-card); }
+.appointments-management-list > ol { display: grid; margin: 0; padding: 0; list-style: none; }
+.appointments-management-row { display: grid; grid-template-columns: minmax(130px, .72fr) minmax(180px, 1.4fr) minmax(130px, .8fr) auto; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); padding: 12px 15px; }
+.appointments-management-row:last-child { border-bottom: 0; }
+.appointments-management-time, .appointments-management-patient { display: grid; min-width: 0; gap: 4px; }
+.appointments-management-time time { color: var(--ink); font-size: 13px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.appointments-management-time span, .appointments-management-patient > span { color: var(--muted); font-size: 10px; }
+.appointments-management-patient > a { overflow: hidden; color: var(--ink); font-size: 13px; font-weight: 700; text-overflow: ellipsis; text-decoration: none; white-space: nowrap; }
+.appointments-management-patient > a:hover { color: var(--accent-strong); text-decoration: underline; text-underline-offset: 3px; }
+.appointments-management-status { justify-self: start; }
+.appointments-management-actions { display: flex; align-items: center; gap: 8px; }
+.appointments-management-actions .button { min-height: 34px; padding: 0 10px; font-size: 10px; text-decoration: none; }
+.appointments-edit-action { color: var(--accent-strong); font-size: 10px; font-weight: 700; text-decoration: none; }
+.appointments-footer-links { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; }
+.appointments-footer-links a { color: var(--accent-strong); font-size: 11px; font-weight: 700; text-decoration: none; }
+.appointments-page :is(input, select, a, button):focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+html[data-theme="dark"] .appointments-management-list,
+html[data-theme="dark"] .appointments-summary article { background: var(--paper); }
+html[data-theme="dark"] .appointments-filters { background: var(--surface-subtle); }
+
+@media (max-width: 1000px) {
+  .appointments-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .appointments-filters .button { justify-self: start; }
+}
+@media (max-width: 767px) {
+  .appointments-page { width: min(100% - 28px, 1320px); }
+  .appointments-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .appointments-summary article { min-height: 58px; padding: 9px 10px; }
+  .appointments-summary article span { font-size: 9px; }
+  .appointments-summary article strong { font-size: 20px; }
+  .appointments-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 10px; }
+  .appointments-filters .appointments-search { grid-column: 1 / -1; }
+  .appointments-filters .button { min-height: 38px; }
+  .appointments-range-nav { flex-wrap: wrap; }
+  .appointments-range-nav > span { width: 100%; order: 2; margin-inline-start: 0; text-align: start; }
+  .appointments-management-row { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding: 12px; }
+  .appointments-management-patient { grid-column: 1; grid-row: 2; }
+  .appointments-management-status { grid-column: 2; grid-row: 1; justify-self: end; }
+  .appointments-management-actions { grid-column: 2; grid-row: 2; justify-self: end; }
+  .appointments-management-actions .button { min-height: 32px; }
+  .appointments-edit-action { display: none; }
+  .calendar-create-links { flex-wrap: wrap; justify-content: flex-start; }
+  .calendar-create-links > a { min-height: 36px; }
+  .calendar-create-links .button { margin-inline-start: auto; }
+}
 @media (max-width: 767px) {
   .calendar-month .calendar-day { height: 78px; min-height: 78px; }
   .calendar-month .calendar-more-button { gap: 2px; margin-top: 1px; font-size: 8px; }

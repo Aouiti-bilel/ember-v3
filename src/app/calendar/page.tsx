@@ -73,19 +73,9 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const selectedAppointments = appointmentsByDay.get(selected) ?? [];
   const overlappingGroups = groupOverlappingAppointments(selectedAppointments);
   const now = new Date();
-  const periodStartKey = view === "month" ? `${year}-${String(month).padStart(2, "0")}-01` : rangeStartKey;
-  const periodEndKey = view === "month" ? addDays(`${year}-${String(month).padStart(2, "0")}-01`, new Date(Date.UTC(year, month, 0)).getUTCDate()) : rangeEndKey;
-  const periodAppointments = appointments.filter((appointment) => {
-    const key = dateKey(appointment.date);
-    return key >= periodStartKey && key < periodEndKey;
-  });
-  const pendingAppointments = periodAppointments.filter(({ status }) => status === AppointmentStatus.SCHEDULED).length;
-  const confirmedAppointments = periodAppointments.filter(({ status }) => status === AppointmentStatus.CONFIRMED).length;
-  const availableSlots = availability.slots.filter((slot) => slot.status === "available" && localDateTimeToInstant(slot.dateTime) > now).length;
-  const periodLabel = view === "month" ? "This month" : view === "week" ? "This week" : "Selected day";
 
   return <main className="patient-page calendar-page">
-    <header className="patient-page-header"><Link href="/dashboard" className="patient-back"><span className="directional-arrow" aria-hidden="true">←</span>{t("Dashboard")}</Link><span className="patient-eyebrow">{t("Schedule")}</span><h1>{t("Appointments calendar")}</h1><p>{t("Appointments use configurable durations and Africa/Tunis time.")}</p></header>
+    <header className="patient-page-header"><Link href="/dashboard" className="patient-back"><span className="directional-arrow" aria-hidden="true">←</span>{t("Dashboard")}</Link><span className="patient-eyebrow">{t("Schedule")}</span><h1>{t("Appointments calendar")}</h1><p>{t("Visualize clinic schedules and available appointment times. Times use Africa/Tunis.")}</p></header>
     <div className="calendar-toolbar">
       <nav className="calendar-view-switch" aria-label={t("Calendar view")}>
         <Link aria-current={view === "month" ? "page" : undefined} href={`/calendar?view=month&date=${selected}`}>{t("Month")}</Link>
@@ -98,14 +88,8 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
         <Link className="button button-secondary" href={`/calendar?view=${view}&date=${nextDate}`} aria-label={t("Next period")}><span aria-hidden="true">›</span></Link>
         <Link className="calendar-today-link" href={`/calendar?view=${view}&date=${dateKey(new Date())}`}>{t("Today")}</Link>
       </div>
-      <div className="calendar-create-links"><Link href="/clinic-hours">{t("Working hours")}</Link><Link className="button" href="/appointments/new">{t("New appointment")}</Link></div>
+      <div className="calendar-create-links"><Link href={`/appointments?startDate=${selected}&endDate=${selected}`}>{t("Manage appointments")}</Link><Link href="/clinic-hours">{t("Working hours")}</Link><Link className="button" href="/appointments/new">{t("New appointment")}</Link></div>
     </div>
-    <section className="calendar-metrics" aria-label={t("Calendar overview")}>
-      <article className="calendar-metric"><span>{t("Appointments")}</span><strong>{periodAppointments.length}</strong><small>{t(periodLabel)}</small></article>
-      <article className="calendar-metric calendar-metric-pending"><span>{t("Pending confirmation")}</span><strong>{pendingAppointments}</strong><small>{t(periodLabel)}</small></article>
-      <article className="calendar-metric calendar-metric-confirmed"><span>{t("Confirmed")}</span><strong>{confirmedAppointments}</strong><small>{t(periodLabel)}</small></article>
-      <article className="calendar-metric calendar-metric-available"><span>{t("Available slots")}</span><strong>{availableSlots}</strong><small>{t("On selected date")}</small></article>
-    </section>
     {view === "day" ? <section className="calendar-day-view" aria-label={`${t("Daily")} ${t("Appointments calendar")}`}>
       <div className="calendar-day-view-heading"><div><span className="patient-eyebrow">{t("Daily")}</span><h2><time dateTime={selected} dir="auto" className="bidi-isolate">{localDateLabel(locale, selected, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}</time></h2></div><span className="calendar-day-count">{selectedAppointments.length} {t("appointment records")}</span></div>
       <div className="calendar-day-columns">

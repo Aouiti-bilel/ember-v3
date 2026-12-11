@@ -30,7 +30,8 @@ test("calendar view controls and bounded layouts adapt to desktop and mobile", a
     expect(header).not.toBeNull();
     expect(heading).not.toBeNull();
     expect(heading!.y).toBeGreaterThanOrEqual(header!.y + header!.height);
-    await expect(page.getByRole("region", { name: "Calendar overview" }).locator(".calendar-metric")).toHaveCount(4);
+    await expect(page.locator(".calendar-metrics")).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Manage appointments" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Today" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Previous period" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Next period" })).toBeVisible();
@@ -75,6 +76,7 @@ test("calendar view controls and bounded layouts adapt to desktop and mobile", a
     await page.screenshot({ path: `test-results/calendar-verification/${device}-day.png`, fullPage: true });
   }
   } finally {
+    await database.query('DELETE FROM "Appointment" WHERE "id" LIKE $1', ["calendar-overflow-%"]);
     await database.end();
   }
 });

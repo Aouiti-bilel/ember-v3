@@ -75,7 +75,7 @@ test("locale direction mirrors shell, calendar, navigation drawer, and Customize
     await expect(customizerButton).toBeFocused();
 
     await page.setViewportSize({ width: 390, height: 844 });
-    for (const route of ["/dashboard", "/calendar", "/patients", "/waiting-room", "/clinic-hours", "/appointments/new", "/patients/new"]) {
+    for (const route of ["/dashboard", "/calendar", "/appointments", "/patients", "/waiting-room", "/clinic-hours", "/appointments/new", "/patients/new"]) {
       await page.goto(route);
       await expect(page.locator("html")).toHaveAttribute("dir", directions[locale]);
       if (locale === "fr" && route === "/patients/new") await page.screenshot({ path: "test-results/identity-fr-mobile-patient-form.png", fullPage: true });
