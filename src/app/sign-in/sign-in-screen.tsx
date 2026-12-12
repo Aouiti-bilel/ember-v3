@@ -18,7 +18,7 @@ export function SignInScreen() {
         <div className="sign-in-card-topline">
           <Link className="sign-in-brand" href="/" aria-label={t("Ember dashboard")}>
             <span className="sign-in-brand-mark"><EmberMark size={34} /></span>
-            <EmberWordmark className="sign-in-brand-word" />
+            <span className="sign-in-brand-lockup"><EmberWordmark className="sign-in-brand-word" /><small dir="ltr">Healthcare, simplified.</small></span>
           </Link>
           <label className="sign-in-language">
             <span className="sr-only">{messages.language.label}</span>

@@ -16,7 +16,6 @@ export async function DashboardHero() {
         <p className="hero-description">{t("A clear view of today, so you can focus on the people who matter.")}</p>
       </div>
       <div className="hero-date"><Icon name="calendar" className="hero-date-icon" /><span dir="auto" className="bidi-isolate">{today}</span></div>
-      <div className="hero-botanical" aria-hidden="true"><span /><span /><span /><span /><span /><span /></div>
     </section>
   );
 }

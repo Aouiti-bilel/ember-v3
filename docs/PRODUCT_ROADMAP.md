@@ -17,13 +17,14 @@ These capabilities are present in the current codebase. This records implementat
 - **Clinic availability:** Weekly hours, a break per weekday, date-specific hours/closures, blocked periods, and a default duration for new appointments.
 - **Waiting room:** Scheduled arrivals and walk-ins, queue ordering, emergency priority, and links to appointment records.
 - **Public landing page:** A multilingual public home page exists at `/`, with product/clinic site examples and links to sign-up and sign-in. This is current implementation; further marketing or onboarding work remains separate below.
-- **Brand assets in use:** Ember mark and wordmark components exist and are used in the landing page and app shell. This does not establish that brand use is consistent across every surface.
+- **Brand identity consistency:** The approved geometric Ember mark, serif wordmark, and tagline are now used across the authenticated sidebar, public landing page, and authentication screens.
 - **Localization:** English, French, and Arabic are present, including right-to-left layout support.
 - **Customer-facing documentation:** An authenticated in-app guide describes current workspace functionality in all three locales. Keep speculative roadmap items out of it.
 - **Local quality and operational tooling:** PostgreSQL-backed test and isolated E2E runners, demo-data tooling, migrations, and operational runbooks are present. See the readiness report for the scope and date of recorded validation.
 
 ## In progress
 
+- **Priority 4 design system application:** Shared Ember color, typography, spacing, surface, and semantic status tokens are implemented in the application theme; shared treatments have been applied to dashboard, calendar, appointments, patients, waiting room, and clinic hours while retaining existing workflows. Desktop English and desktop/mobile Arabic screenshots have been reviewed for these routes. TypeScript, lint, production build, and all 105 unit/integration tests pass. The isolated browser runner did not return a clean final status during localization/workflow verification, so browser regression verification remains open. See [the design system](EMBER_DESIGN_SYSTEM.md).
 - **Release readiness, testing, and security:** The latest recorded readiness report says M5 is not ready for production sign-off. Local checks and a serial E2E run are recorded as passing there, but the report also records a calendar hydration mismatch warning, a failed parallel E2E attempt under load, and Preview authentication/workflow validation that was not completed. Review current evidence before treating the historical results as current.
 - **Scheduling reliability:** Core availability checks, overlap handling, schedule exceptions, and database constraints exist. Further reliability work is a product priority, but no specific implementation task or delivery commitment is recorded yet.
 
@@ -32,7 +33,6 @@ These capabilities are present in the current codebase. This records implementat
 These are proposed product priorities for review. “Planned” here records the requested roadmap direction; it does not promise scope or timing.
 
 - **Dashboard enhancement:** Review the dashboard layout, useful daily actions, and information hierarchy; decide the specific improvements before implementation.
-- **Logo and brand consistency:** Review logo, wordmark, colors, and brand usage across public and authenticated surfaces; define any needed changes before implementation.
 - **Scheduling reliability improvements:** Identify and prioritize concrete edge cases and operational needs beyond the availability and overlap protections already implemented.
 - **Notifications and patient communication preferences:** Define patient consent/preferences and notification behavior before selecting channels or implementing outbound messages. No notification delivery or preference controls were found in the reviewed application code.
 - **Clinic onboarding and personalized demos:** Define an onboarding flow and clinic-specific demo experience. Current demo tooling seeds fictional local data; personalized customer onboarding is not evidenced as implemented.

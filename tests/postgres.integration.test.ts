@@ -122,6 +122,7 @@ describe.skipIf(!postgresTestEnabled)("isolated PostgreSQL schema and clinic wor
     await prisma.appointment.update({ where: { id: `m5-${suffix}-emergency` }, data: { status: "IN_CONSULTATION" } });
     expect((await prisma.appointment.findUniqueOrThrow({ where: { id: `m5-${suffix}-emergency` } })).queuePriority).toBe(false);
     await prisma.appointment.update({ where: { id: `m5-${suffix}-emergency` }, data: { status: "COMPLETED" } });
+    await prisma.patient.update({ where: { id: patientIds[3] }, data: { archivedAt: null } });
   });
 
   it("stores appointment durations independently from the clinic default and enforces concurrent overlap", async () => {

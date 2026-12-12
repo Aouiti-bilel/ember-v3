@@ -20,11 +20,15 @@ function Window({ specialty, title, detail, theme }: { specialty: string; title:
   </div>;
 }
 
-function DashboardMockup() {
+function DashboardMockup({ label }: { label: string }) {
   return <div className="ecosystem-dashboard">
     <div className="dashboard-window-bar"><span><Mark /><b><EmberWordmark /></b><i>·</i> Espace cabinet</span><small>DONNÉES D’EXEMPLE</small></div>
-    <div className="ecosystem-dashboard-shot" role="img" aria-label="Capture d’écran du tableau de bord Ember, avec données d’exemple" />
-    <div className="ecosystem-mobile-shot" role="img" aria-label="Aperçu mobile du tableau de bord Ember, avec données d’exemple" />
+    <div className="ecosystem-dashboard-shot" role="img" aria-label={label}>
+      <div className="workspace-preview-toolbar" aria-hidden="true"><i /><i /><i /><span /></div>
+      <div className="workspace-preview-metrics" aria-hidden="true"><i /><i /><i /><i /></div>
+      <div className="workspace-preview-content" aria-hidden="true"><i /><i /></div>
+    </div>
+    <div className="ecosystem-mobile-shot" role="img" aria-label={label}><span /><i /><i /><i /></div>
     <div className="dashboard-window-caption"><span>Votre espace de gestion</span><b>Rendez-vous · Patients · Calendrier</b></div>
   </div>;
 }
@@ -32,7 +36,7 @@ function DashboardMockup() {
 export function LandingPage({ copy: c }: { copy: LandingCopy }) {
   return <div className="landing-site">
     <header className="landing-header">
-      <Link className="landing-brand" href="/" aria-label="Ember, accueil"><Mark /><EmberWordmark className="landing-brand-word" /></Link>
+      <Link className="landing-brand" href="/" aria-label="Ember, accueil"><Mark /><span className="landing-brand-lockup"><EmberWordmark className="landing-brand-word" /><small dir="ltr">Healthcare, simplified.</small></span></Link>
       <nav className="landing-nav" aria-label={c.navigationLabel}>
         <a className="nav-current" href="#accueil">{c.navHome}</a><a href="#fonctionnalites">{c.navFeatures}</a><a href="#modeles">{c.navTemplates}</a><a href="#tarifs">{c.navPricing}</a><a href="#ressources">{c.navResources}</a>
       </nav>
@@ -66,7 +70,7 @@ export function LandingPage({ copy: c }: { copy: LandingCopy }) {
       <section className="landing-ecosystem" id="ecosystem">
         <div className="ecosystem-copy"><p className="landing-eyebrow"><span />{c.ecosystemEyebrow}</p><h2>{c.ecosystemTitle}</h2><p>{c.ecosystemBody}</p>
           <ul className="ecosystem-points"><li><i>01</i>{c.websiteTitle}</li><li><i>02</i>{c.patientTitle}</li><li><i>03</i>{c.workspaceTitle}</li></ul><a className="landing-text-link" href="#fonctionnalites">{c.ecosystemLink}<Arrow /></a>
-        </div><div className="ecosystem-visual"><div className="ecosystem-site-card"><Window specialty="Cabinet médical" title="Votre santé, au cœur de nos attentions." detail="Un accompagnement adapté à chaque consultation." theme="theme-main" /></div><span className="ecosystem-connector"><i>↓</i></span><DashboardMockup /></div>
+        </div><div className="ecosystem-visual"><div className="ecosystem-site-card"><Window specialty="Cabinet médical" title="Votre santé, au cœur de nos attentions." detail="Un accompagnement adapté à chaque consultation." theme="theme-main" /></div><span className="ecosystem-connector"><i>↓</i></span><DashboardMockup label={c.previewLabel} /></div>
       </section>
 
       <section className="landing-benefits" id="fonctionnalites"><div className="benefit-intro"><p className="landing-eyebrow"><span />{c.doctorsEyebrow}</p><h2>{c.doctorsTitle}</h2><p>{c.doctorsBody}</p></div>
@@ -77,6 +81,6 @@ export function LandingPage({ copy: c }: { copy: LandingCopy }) {
 
       <section className="landing-final-cta" id="tarifs"><div><p className="landing-eyebrow"><span />{c.finalEyebrow}</p><h2>{c.finalTitle}</h2><p>{c.finalBody}</p></div><Link className="landing-button landing-button-light" href="/sign-up">{c.finalCta}<Arrow /></Link></section>
     </main>
-    <footer className="landing-footer"><Link className="landing-brand" href="/" aria-label="Ember"><Mark /><EmberWordmark className="landing-brand-word" /></Link><p>{c.footerLine}</p><div><Link href="/sign-in">{c.footerSignIn}</Link><Link href="/sign-up">{c.join}</Link></div><span>© EMBER</span></footer>
+    <footer className="landing-footer"><Link className="landing-brand" href="/" aria-label="Ember"><Mark /><span className="landing-brand-lockup"><EmberWordmark className="landing-brand-word" /><small dir="ltr">Healthcare, simplified.</small></span></Link><p>{c.footerLine}</p><div><Link href="/sign-in">{c.footerSignIn}</Link><Link href="/sign-up">{c.join}</Link></div><span>© EMBER</span></footer>
   </div>;
 }

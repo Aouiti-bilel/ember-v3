@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const css = readFileSync(new URL("./globals.css", import.meta.url), "utf8");
+const mark = readFileSync(new URL("./ember-mark.tsx", import.meta.url), "utf8");
 
 function variablesFor(selector: string) {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -43,6 +44,7 @@ describe("semantic theme tokens", () => {
     expectReadableText(light, "--status-warning", "--status-warning-soft");
     expectReadableText(light, "--status-danger", "--status-danger-soft");
     expectReadableText(light, "--status-neutral", "--status-neutral-soft");
+    expectReadableText(light, "--status-info", "--status-info-soft");
     expect(contrast(light["--focus-ring"], light["--paper"])).toBeGreaterThanOrEqual(3);
   });
 
@@ -54,6 +56,15 @@ describe("semantic theme tokens", () => {
     expectReadableText(dark, "--status-warning", "--status-warning-soft");
     expectReadableText(dark, "--status-danger", "--status-danger-soft");
     expectReadableText(dark, "--status-neutral", "--status-neutral-soft");
+    expectReadableText(dark, "--status-info", "--status-info-soft");
     expect(contrast(dark["--focus-ring"], dark["--paper"])).toBeGreaterThanOrEqual(3);
+  });
+
+  it("uses the approved rounded geometric Ember mark without the retired leaf mark", () => {
+    expect(mark).toContain('<rect x="2" y="16" width="16" height="16" rx="5"');
+    expect(mark).toContain('<rect x="30" y="16" width="16" height="16" rx="5"');
+    expect(mark).toContain('fill="#36A9E8"');
+    expect(mark).not.toContain("<path");
+    expect(mark).toContain(">Ember</span>");
   });
 });

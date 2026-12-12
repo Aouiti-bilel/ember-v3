@@ -2,35 +2,61 @@
 
 :root {
   color-scheme: light;
-  --ink: #263b33;
-  --muted: #647269;
-  --line: #e8e7dc;
-  --paper: #fffef9;
-  --canvas: #f6f4ec;
+  /* Ember foundations: teal identity, forest navigation, warm neutral surfaces. */
+  --ink: #173633;
+  --muted: #5e7470;
+  --line: #e2ebe8;
+  --paper: #ffffff;
+  --canvas: #f7f9f7;
   --green: var(--accent);
   --green-dark: var(--accent-strong);
-  --accent: #527b63;
-  --accent-strong: #385f49;
+  --accent: #08776e;
+  --accent-strong: #075c56;
+  --brand-teal-950: #073d3b;
+  --brand-teal-900: #075c56;
+  --brand-teal-800: #08736d;
+  --brand-turquoise-600: #0ab39f;
+  --brand-turquoise-500: #13b9ae;
+  --brand-blue-500: #36a9e8;
   --accent-foreground: #ffffff;
-  --accent-soft: #edf3e9;
-  --accent-border: #d2dfd0;
-  --focus-ring: #527b63;
-  --status-success: #477765;
-  --status-success-soft: #eaf5ee;
-  --status-success-border: #c8ded3;
-  --status-success-dot: #72a889;
-  --status-warning: #805b2e;
-  --status-warning-soft: #fbf3e6;
-  --status-warning-border: #e7d0a8;
-  --status-warning-dot: #c18a36;
-  --status-danger: #963d3d;
-  --status-danger-soft: #fbefef;
-  --status-danger-border: #e6c6c6;
-  --status-neutral: #566c62;
-  --status-neutral-soft: #f0f5f1;
-  --shadow-card: 0 4px 16px rgba(35, 59, 55, .045);
+  --accent-soft: #e4f5f1;
+  --accent-border: #b7e0d8;
+  --accent-warm: #fbfaf5;
+  --focus-ring: #078f87;
+  --status-success: #176c53;
+  --status-success-soft: #eaf6ef;
+  --status-success-border: #c7e5d2;
+  --status-success-dot: #2e9b70;
+  --status-warning: #835816;
+  --status-warning-soft: #fff5df;
+  --status-warning-border: #efd9aa;
+  --status-warning-dot: #bd8421;
+  --status-danger: #a1353d;
+  --status-danger-soft: #fff0f0;
+  --status-danger-border: #ecc8ca;
+  --status-info: #246887;
+  --status-info-soft: #eaf5fb;
+  --status-neutral: #506762;
+  --status-neutral-soft: #eff4f2;
+  --shadow-card: 0 4px 18px rgba(16, 61, 54, .055);
   --surface-raised: var(--paper);
-  --surface-subtle: #f8faf8;
+  --surface-subtle: #f3f7f5;
+  --surface-ivory: #fbfaf5;
+  --sidebar-deep: #103d38;
+  --sidebar-deeper: #0b332f;
+  --font-ui: "Segoe UI", Tahoma, Arial, sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
   --content-width-dashboard: 1512px;
   --content-width-page: 960px;
   --content-width-wide-page: 1240px;
@@ -48,7 +74,7 @@
   --tooltip-enter-x: -4px;
   background: var(--canvas);
   color: var(--ink);
-  font-family: system-ui, "Segoe UI", Tahoma, Arial, sans-serif;
+  font-family: var(--font-ui);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
@@ -394,35 +420,45 @@ html[lang="ar"] .landing-patient-caption { right: auto; left: 13%; writing-mode:
 
 html[data-theme="dark"] {
   color-scheme: dark;
-  --ink: #e6efeb;
-  --muted: #a0b1a8;
-  --line: #33443d;
-  --paper: #19251f;
-  --canvas: #111a16;
+  --ink: #e6f3f0;
+  --muted: #a5bcb7;
+  --line: #304b47;
+  --paper: #152725;
+  --canvas: #0f1d1c;
   --green: var(--accent);
   --green-dark: var(--accent-strong);
-  --accent: #70a987;
-  --accent-strong: #8bc19f;
-  --accent-foreground: #10201b;
-  --accent-soft: #213a2e;
-  --accent-border: #355844;
-  --focus-ring: #8bc19f;
-  --status-success: #9ad2b1;
-  --status-success-soft: #213a32;
-  --status-success-border: #35584d;
-  --status-success-dot: #9ad2b1;
+  --accent: #38c7b1;
+  --accent-strong: #75dfcc;
+  --brand-teal-950: #e6f3f0;
+  --brand-teal-900: #75dfcc;
+  --brand-teal-800: #38c7b1;
+  --brand-turquoise-600: #0ab39f;
+  --brand-turquoise-500: #13b9ae;
+  --brand-blue-500: #36a9e8;
+  --accent-foreground: #082c28;
+  --accent-soft: #173a36;
+  --accent-border: #28635c;
+  --focus-ring: #52d7c1;
+  --status-success: #9ad9b4;
+  --status-success-soft: #1c3930;
+  --status-success-border: #31594a;
+  --status-success-dot: #80c89b;
   --status-warning: #f0ce91;
-  --status-warning-soft: #4a3b26;
+  --status-warning-soft: #433820;
   --status-warning-border: #665332;
-  --status-warning-dot: #f0ce91;
+  --status-warning-dot: #edbd62;
   --status-danger: #f0a6a6;
   --status-danger-soft: #40292b;
   --status-danger-border: #684044;
-  --status-neutral: #b3c2bb;
-  --status-neutral-soft: #1d2a24;
+  --status-info: #9ad6f0;
+  --status-info-soft: #1a3542;
+  --status-neutral: #b3c9c4;
+  --status-neutral-soft: #1d3230;
   --shadow-card: 0 5px 22px rgba(0, 0, 0, .18);
-  --surface-raised: #202e27;
-  --surface-subtle: #1d2a24;
+  --surface-raised: #1b302e;
+  --surface-subtle: #182c2a;
+  --surface-ivory: #202b28;
+  --accent-warm: #202b28;
 }
 
 html[data-content-width="wide"] {
@@ -453,7 +489,7 @@ a:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 4px; bor
 .mobile-menu-button { display: none; }
 .app-brand { display: inline-flex; width: fit-content; align-items: center; gap: 10px; margin-block: 0 35px; margin-inline-start: 5px; color: var(--accent-strong); text-decoration: none; }
 .app-brand-mark { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 10px; background: transparent; }
-.ember-wordmark { color: inherit; font-family: Georgia, "Times New Roman", serif; font-size: inherit; font-weight: 600; letter-spacing: -.04em; line-height: .95; text-transform: lowercase; white-space: nowrap; }
+.ember-wordmark { color: inherit; font-family: Georgia, "Times New Roman", serif; font-size: inherit; font-weight: 600; letter-spacing: -.04em; line-height: .95; white-space: nowrap; }
 .app-brand-name { font-size: 21px; font-weight: 800; letter-spacing: -.065em; }
 .app-sidebar-caption { margin: 0 7px 9px; color: var(--sidebar-muted); font-size: 10px; font-weight: 800; letter-spacing: .14em; }
 .app-navigation ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
@@ -1132,15 +1168,6 @@ html[dir="rtl"] .patient-page-arrow { transform: scaleX(-1); }
 .hero-description { color: rgba(255,255,246,.82); font-size: 13px; }
 .hero-date { position: relative; z-index: 1; display: flex; max-width: 330px; align-items: center; justify-self: end; gap: 9px; margin: 0 clamp(45px, 8vw, 118px) 0 0; color: #fff7df; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .hero-date-icon { width: 18px; height: 18px; flex: 0 0 auto; }
-.hero-botanical { position: absolute; z-index: 0; inset-block: 0; inset-inline-end: 0; width: 23%; min-width: 205px; opacity: .68; pointer-events: none; }
-.hero-botanical::before { position: absolute; inset-inline-start: 54%; bottom: -42%; width: 2px; height: 125%; background: linear-gradient(transparent, #c4d6a7); content: ""; transform: rotate(24deg); transform-origin: bottom; }
-.hero-botanical span { position: absolute; width: 73px; height: 31px; border: 1px solid rgba(221,231,193,.48); border-radius: 100% 0 100% 0; background: linear-gradient(135deg, rgba(192,212,159,.76), rgba(105,143,99,.28)); transform: rotate(-32deg); }
-.hero-botanical span:nth-child(1) { top: 16%; left: 28%; }
-.hero-botanical span:nth-child(2) { top: 34%; left: 54%; transform: rotate(145deg); }
-.hero-botanical span:nth-child(3) { top: 49%; left: 18%; transform: rotate(5deg); }
-.hero-botanical span:nth-child(4) { top: 61%; left: 48%; transform: rotate(152deg); }
-.hero-botanical span:nth-child(5) { top: 4%; left: 62%; transform: rotate(157deg); }
-.hero-botanical span:nth-child(6) { top: 76%; left: 24%; transform: rotate(-15deg); }
 .metrics-grid { gap: 11px; margin-top: 13px; }
 .metric-card { position: relative; display: grid; min-height: 102px; grid-template-columns: 42px minmax(0,1fr); grid-template-rows: auto auto; align-items: center; column-gap: 11px; border-color: #eeece5; border-radius: 14px; padding: 15px; box-shadow: 0 4px 15px rgba(46,65,49,.035); }
 .metric-topline { grid-row: 1 / span 2; }
@@ -1243,8 +1270,6 @@ html[dir="rtl"] .patient-page-arrow { transform: scaleX(-1); }
   .hero-description { max-width: 220px; font-size: 11px; line-height: 1.5; }
   .hero-date { width: fit-content; max-width: 100%; justify-self: auto; gap: 7px; margin: 11px 0 0; font-size: 10px; }
   .hero-date-icon { width: 15px; height: 15px; }
-  .hero-botanical { inset-inline-end: -91px; width: 230px; min-width: 0; opacity: .34; }
-  .hero-botanical span { width: 59px; height: 25px; }
   .metrics-grid { grid-template-columns: minmax(0,1fr); gap: 8px; margin-top: 10px; }
   .metric-card { min-height: 64px; grid-template-columns: 38px minmax(0,1fr); padding: 8px 11px; }
   .metric-icon { width: 34px; height: 34px; }
@@ -2122,3 +2147,140 @@ html[data-theme="dark"] .app-shell .app-sidebar .app-brand { color: #fffdf3; }
 html[data-theme="dark"] .app-shell .app-sidebar .app-navigation-label { color: #b9c9bc; }
 html[data-theme="dark"] .app-shell .app-sidebar .app-navigation-link:hover { color: white; background: rgba(255,255,255,.09); }
 html[data-theme="dark"] .app-shell .app-sidebar .app-navigation-link-active { color: white; background: rgba(182,211,183,.24); }
+
+/* Priority 4 design-system application: shared treatments for authenticated routes. */
+.app-shell { background: var(--canvas); }
+.app-shell .app-sidebar,
+html[data-theme="dark"] .app-shell .app-sidebar { border: 0; background: linear-gradient(180deg, var(--sidebar-deep), var(--sidebar-deeper)); color: #f2fbf9; }
+.app-shell .app-sidebar .app-brand,
+.app-shell .app-sidebar .app-brand-name { color: #fff; }
+.app-shell .app-sidebar .app-brand-name { font-family: var(--font-display); font-size: 24px; font-weight: 500; letter-spacing: -.035em; text-transform: none; }
+.app-brand-lockup,.sign-in-brand-lockup { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 4px; }
+.app-brand-lockup small,.sign-in-brand-lockup small { color: #a9c6c0; font: 500 9px/1.2 var(--font-ui); letter-spacing: .025em; white-space: nowrap; }
+.sign-in-brand-lockup small { color: var(--muted); }
+.sign-in-brand-word { font-family: var(--font-display); font-size: 24px; font-weight: 500; letter-spacing: -.035em; }
+.app-shell .app-sidebar .app-navigation-label { color: #a9c6c0; }
+.app-shell .app-sidebar .app-navigation-link { min-height: 43px; border-radius: var(--radius-sm); color: #d0e1dd; transition: color .16s ease, background-color .16s ease; }
+.app-shell .app-sidebar .app-navigation-link:hover { color: #fff; background: rgba(255,255,255,.09); }
+.app-shell .app-sidebar .app-navigation-link-active { color: #fff; background: rgba(31,197,172,.2); box-shadow: inset 3px 0 #39d0b8; }
+html[dir="rtl"] .app-shell .app-sidebar .app-navigation-link-active { box-shadow: inset -3px 0 #39d0b8; }
+.app-shell .app-sidebar .sidebar-customize { border-color: rgba(206,232,226,.2); color: #d8e9e5; background: rgba(255,255,255,.06); }
+.app-shell .app-sidebar .sidebar-customize:hover { border-color: rgba(206,232,226,.4); background: rgba(255,255,255,.1); }
+.app-shell .app-sidebar .sidebar-profile { border-color: rgba(206,232,226,.16); color: #f2fbf9; }
+.app-shell .app-sidebar .sidebar-profile small { color: #a9c6c0; }
+.app-shell .app-main { min-width: 0; background: var(--canvas); }
+.app-shell .app-topbar { border-color: var(--line); background: color-mix(in srgb, var(--paper) 94%, transparent); }
+.app-shell .app-page-context { color: var(--ink); font-family: var(--font-display); font-size: 18px; font-weight: 500; letter-spacing: -.015em; }
+.app-shell .app-main :is(h1, h2, h3) { font-family: var(--font-display); font-weight: 500; letter-spacing: -.025em; }
+.app-shell .app-main :is(.button, button.button, a.button) { border-radius: var(--radius-sm); transition: transform .16s ease, background-color .16s ease, border-color .16s ease, box-shadow .16s ease; }
+.app-shell .app-main :is(.button, button.button, a.button):not(:disabled):hover { transform: translateY(-1px); }
+.app-shell .app-main :is(input, select, textarea) { border-color: var(--line); border-radius: var(--radius-sm); color: var(--ink); background: var(--surface-raised); }
+.app-shell .app-main :is(input, select, textarea):focus-visible { border-color: var(--accent); outline: 3px solid color-mix(in srgb, var(--focus-ring) 32%, transparent); outline-offset: 1px; }
+.app-shell .app-main :is(.dashboard-panel, .panel, .patient-directory, .appointments-management-list, .clinic-day-card, .waiting-queue-panel, .walk-in-panel, .calendar-shell, .calendar-grid-wrap) { border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface-raised); box-shadow: var(--shadow-card); }
+.app-shell .app-main :is(.patient-page-header h1, .patient-directory-header h1, .appointments-page-header h1, .clinic-hours-page h1, .waiting-room-page h1) { color: var(--ink); }
+.app-shell .app-main :is(.patient-page-header p, .patient-directory-header p, .appointments-page-header p) { color: var(--muted); }
+.app-shell .app-main :is(.patient-directory-table th, .appointments-management-list thead th) { color: var(--muted); background: var(--surface-subtle); }
+.app-shell .app-main .appointments-management-status,
+.app-shell .app-main .appointment-status { border: 1px solid var(--status-neutral-soft); border-radius: 999px; padding: 4px 8px; color: var(--status-neutral); background: var(--status-neutral-soft); font-size: 10px; font-weight: 700; }
+.app-shell .app-main :is(.status-scheduled, .status-in-consultation) { border-color: var(--status-info-soft); color: var(--status-info); background: var(--status-info-soft); }
+.app-shell .app-main :is(.status-confirmed, .status-completed) { border-color: var(--status-success-border); color: var(--status-success); background: var(--status-success-soft); }
+.app-shell .app-main .status-waiting { border-color: var(--status-warning-border); color: var(--status-warning); background: var(--status-warning-soft); }
+.app-shell .app-main .status-no-show { border-color: var(--status-warning-border); color: var(--status-warning); background: var(--status-warning-soft); }
+.app-shell .app-main :is(.status-cancelled, .status-left) { border-color: var(--line); color: var(--status-neutral); background: var(--status-neutral-soft); }
+.app-shell .app-main :is(.patient-directory-table td, .appointments-management-row, .clinic-day-row, .waiting-queue-row) { border-color: var(--line); }
+.app-shell .app-main :is(.patient-directory-table tbody tr:hover, .patient-directory-card:hover) { background: var(--surface-subtle); }
+.app-shell .app-main :is(.patient-directory-status.is-active, .status-completed) { color: var(--status-success); }
+.app-shell .app-main :is(.calendar-day, .calendar-day-view-heading, .calendar-period-controls, .appointments-filters, .patient-directory-controls) { border-color: var(--line); }
+.app-shell .app-main :is(.calendar-day-view-heading, .appointments-filters, .patient-directory-controls) { background: var(--surface-subtle); }
+.app-shell .app-main .calendar-grid { border-color: var(--line); background: var(--surface-raised); box-shadow: var(--shadow-card); }
+.app-shell .app-main .calendar-weekday-headings { border-color: var(--line); background: var(--surface-subtle); }
+.app-shell .app-main .calendar-weekday-headings span,
+.app-shell .app-main .calendar-day h2 { color: var(--muted); }
+.app-shell .app-main .calendar-day { border-color: var(--line); }
+.app-shell .app-main .calendar-day-outside { background: var(--surface-subtle); }
+.app-shell .app-main .calendar-day li a { border-color: var(--accent-border); border-inline-start-color: var(--accent); color: var(--accent-strong); background: var(--accent-soft); }
+.app-shell .app-main .calendar-day li a:hover { background: color-mix(in srgb, var(--accent-soft) 70%, var(--paper)); }
+.app-shell .app-main .calendar-day li time,
+.app-shell .app-main .calendar-create-links > a:first-child { color: var(--accent-strong); }
+.app-shell .app-main .calendar-day li a.calendar-day-event-confirmed { border-inline-start-color: var(--status-info); background: var(--status-info-soft); }
+.app-shell .app-main .calendar-day li a.calendar-day-event-waiting,
+.app-shell .app-main .calendar-day li a.calendar-day-event-in-consultation { border-inline-start-color: var(--status-warning-dot); background: var(--status-warning-soft); }
+.app-shell .app-main .calendar-day li a.calendar-day-event-completed { border-inline-start-color: var(--status-success-dot); background: var(--status-success-soft); }
+.app-shell .app-main .calendar-day li a.calendar-day-event-cancelled,
+.app-shell .app-main .calendar-day li a.calendar-day-event-no-show,
+.app-shell .app-main .calendar-day li a.calendar-day-event-left { border-inline-start-color: var(--muted); background: var(--status-neutral-soft); }
+.app-shell .app-main .calendar-day-view { border-color: var(--line); background: var(--surface-raised); }
+.app-shell .app-main .calendar-day-view-heading { background: linear-gradient(110deg, var(--accent-soft), var(--surface-subtle)); }
+.app-shell .app-main :is(.calendar-day-view-heading h2, .calendar-timeline-panel h3, .calendar-availability-panel h3, .calendar-event > strong, .calendar-slot time) { color: var(--ink); }
+.app-shell .app-main .calendar-event { border-color: var(--accent-border); border-inline-start-color: var(--accent); color: var(--ink); background: var(--accent-soft); }
+.app-shell .app-main .calendar-event-time { color: var(--accent-strong); }
+.app-shell .app-main .calendar-event-confirmed { border-inline-start-color: var(--status-info); background: var(--status-info-soft); }
+.app-shell .app-main .calendar-event-waiting,
+.app-shell .app-main .calendar-event-in-consultation { border-inline-start-color: var(--status-warning-dot); background: var(--status-warning-soft); }
+.app-shell .app-main .calendar-event-completed { border-inline-start-color: var(--status-success-dot); background: var(--status-success-soft); }
+.app-shell .app-main :is(.calendar-event-cancelled, .calendar-event-no-show, .calendar-event-left, .calendar-slot-past, .calendar-slot-unavailable) { border-color: var(--line); background: var(--status-neutral-soft); }
+.app-shell .app-main .calendar-slot-available { border-color: var(--accent-border); color: var(--accent-strong); background: var(--accent-soft); }
+.app-shell .app-main .calendar-slot-pending { border-color: var(--status-warning-border); color: var(--status-warning); background: var(--status-warning-soft); }
+.app-shell .app-main .calendar-slot-booked { border-color: #c4d9e5; color: var(--status-info); background: var(--status-info-soft); }
+.app-shell .app-main .calendar-availability-panel { border-color: var(--line); }
+.app-shell .app-main :is(.clinic-day-form, .availability-card, .special-availability-section) { border-color: var(--line); border-radius: var(--radius-md); background: var(--surface-raised); box-shadow: var(--shadow-card); }
+.app-shell .app-main .clinic-day-header h2 { color: var(--ink); font-family: var(--font-display); font-weight: 500; }
+.app-shell .app-main .special-availability > h2 { color: var(--ink); font-family: var(--font-display); font-weight: 500; }
+.app-shell .app-main :is(.availability-list, .special-availability-form) { border-color: var(--line); border-radius: var(--radius-md); background: var(--surface-raised); }
+.app-shell .app-main :is(.clinic-time-grid label, .clinic-time-grid label span, .clinic-open, .clinic-time-grid input) { color: var(--muted); }
+.app-shell .app-main .waiting-queue > li { border-color: var(--line); background: var(--surface-raised); }
+.app-shell .app-main .waiting-queue > li.waiting-queue-priority { border-color: var(--status-warning-border); background: var(--status-warning-soft); }
+.app-shell .app-main :is(.queue-person > a, .queue-open-link) { color: var(--accent-strong); }
+.app-shell .app-main .current-consultation > a { color: var(--status-success); }
+.app-shell .app-main .current-consultation strong { color: var(--ink); }
+.app-shell .app-main .waiting-queue-panel h2,
+.app-shell .app-main .walk-in-panel h2 { color: var(--ink); font-family: var(--font-display); font-weight: 500; }
+.app-shell .app-main .current-consultation { border-color: var(--accent-border); background: var(--accent-soft); }
+.app-shell .app-main .sign-in-card { border-radius: var(--radius-xl); }
+.app-shell .app-main .sign-in-intro h1 { color: var(--ink); font-family: var(--font-display); font-weight: 500; }
+.app-shell .app-main .sign-in-brand { color: var(--brand-teal-900); font-family: var(--font-display); font-weight: 500; letter-spacing: 0; }
+.app-main-dashboard { --dashboard-canvas: var(--canvas); background: var(--canvas); }
+.app-main-dashboard .app-topbar { background: color-mix(in srgb, var(--paper) 94%, transparent); }
+.dashboard-shell { padding-top: 28px; }
+.medical-hero { border-color: var(--accent-border); border-radius: var(--radius-xl); background: linear-gradient(112deg, #e8f6f2 0%, #e2f3ef 58%, #d5eee8 100%); }
+.medical-hero h1 { color: #103d38; font-family: var(--font-display); font-size: clamp(30px, 3.1vw, 42px); font-weight: 500; letter-spacing: -.035em; }
+.medical-hero h1 > span { color: #08776e; }
+.medical-hero .hero-description { color: #45645e; }
+.medical-hero .hero-date { color: #315c55; }
+.medical-hero .eyebrow { color: #08736d; }
+.eyebrow, .section-kicker { color: #176e65; }
+.metric-card, .panel, .next-card { border-color: var(--line); border-radius: var(--radius-lg); }
+.metric-card h2, .panel-heading h2, .appointment-person h3 { color: var(--ink); font-family: var(--font-display); font-weight: 500; }
+.next-card { border-color: var(--accent-border); background: linear-gradient(145deg, #f0faf7, #e4f5f1); }
+.next-label, .text-link, .next-link, .waiting-link { color: var(--accent-strong); }
+.chart-bar-current { fill: var(--accent); }
+.dashboard-shell .appointment-row { border-color: var(--line); }
+.dashboard-shell .avatar { color: var(--accent-strong); background: var(--accent-soft); }
+.dashboard-shell .dashboard-error,
+.dashboard-shell .dashboard-empty-state { border-color: var(--line); background: var(--surface-subtle); }
+.dashboard-shell :is(.dashboard-empty-state p, .appointment-person p, .metric-detail, .chart-subtitle, .fixture-note) { color: var(--muted); }
+html[data-theme="dark"] .medical-hero { border-color: var(--line); background: linear-gradient(112deg, #183936, #1a3532 58%, #1b302e); }
+html[data-theme="dark"] .medical-hero h1,
+html[data-theme="dark"] .metric-card h2,
+html[data-theme="dark"] .panel-heading h2,
+html[data-theme="dark"] .appointment-person h3 { color: var(--ink); }
+html[data-theme="dark"] .next-card { border-color: var(--accent-border); background: linear-gradient(145deg, #183936, #173a36); }
+html[data-theme="dark"] .dashboard-shell .avatar { color: var(--accent-strong); background: var(--accent-soft); }
+.app-shell .app-main :is(.patient-detail-card, .patient-profile-card) { border-color: var(--line); border-radius: var(--radius-lg); background: var(--surface-raised); box-shadow: var(--shadow-card); }
+.app-shell .app-main :is(.patient-detail-top h2, .patient-page-header h1, .patient-detail-card h2) { color: var(--ink); font-family: var(--font-display); font-weight: 500; }
+.app-shell .app-main :is(.patient-history li, .patient-details > div) { border-color: var(--line); }
+.app-shell .app-main .form-error { color: var(--status-danger); }
+.app-shell .app-main :is(.form-hint, .patient-empty p, .patient-directory-empty p) { color: var(--muted); }
+.app-shell .app-main :is(.patient-empty, .patient-directory-empty) { border-color: var(--line); border-radius: var(--radius-md); background: var(--surface-subtle); }
+.app-shell :is(button, input, select, textarea, a):disabled { cursor: not-allowed; }
+.app-shell :is(button, input, select, textarea, a):focus-visible { outline-color: var(--focus-ring); }
+@media (max-width: 900px) {
+  .app-sidebar .app-brand-lockup { display: none; }
+  .mobile-drawer-header .app-brand-lockup { display: flex; }
+}
+html[data-theme="dark"] .app-shell .app-topbar { background: color-mix(in srgb, var(--paper) 94%, transparent); }
+
+/* The public landing page shares Ember's palette while retaining its own content layout. */
+.public-site-shell { background: #fbfaf5; color: #173633; }
+.auth-site-shell { min-height: 100vh; background: var(--canvas); }
+.auth-site-shell .sign-in-intro h1 { color: var(--ink); font-family: var(--font-display); font-size: clamp(28px, 3vw, 36px); font-weight: 500; letter-spacing: -.035em; }

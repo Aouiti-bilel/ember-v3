@@ -148,7 +148,7 @@ export function PrimaryNavigation({ children }: { children: ReactNode }) {
       <aside className="app-sidebar" aria-label={translate(locale, "Ember application sidebar")}>
         <Link className="app-brand" href="/dashboard" aria-label={translate(locale, "Ember dashboard")}>
           <span className="app-brand-mark"><EmberMark size={30} /></span>
-          <EmberWordmark className="app-brand-name" />
+          <span className="app-brand-lockup"><EmberWordmark className="app-brand-name" /><small dir="ltr">Healthcare, simplified.</small></span>
         </Link>
         {renderNavigation("app-navigation-desktop")}
         <div className="sidebar-bottom">
@@ -172,7 +172,7 @@ export function PrimaryNavigation({ children }: { children: ReactNode }) {
             <header className="mobile-drawer-header">
               <Link className="app-brand" href="/dashboard" aria-label={translate(locale, "Ember dashboard")} onClick={closeAfterNavigation}>
                 <span className="app-brand-mark"><EmberMark size={30} /></span>
-                <EmberWordmark className="app-brand-name" />
+                <span className="app-brand-lockup"><EmberWordmark className="app-brand-name" /><small dir="ltr">Healthcare, simplified.</small></span>
               </Link>
               <button className="mobile-drawer-close" type="button" ref={closeButtonRef} aria-label={translate(locale, "Close navigation menu")} onClick={() => setMobileOpen(false)}>
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="m6 6 12 12M18 6 6 18" /></svg>

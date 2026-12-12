@@ -116,13 +116,13 @@ describe("Better Auth configuration and session lifecycle", () => {
   });
 
   it("registers through Better Auth, creates a session, and handles duplicate emails", async () => {
-    const registrationEmail = `${testId}@example.test`;
+    const registrationEmail = `${testId}-registration@example.test`;
     const registration = await authRequest("/sign-up/email", {
       method: "POST",
       headers: { "content-type": "application/json", origin: "http://localhost:3000" },
       body: JSON.stringify({ name: "Synthetic Registration", email: registrationEmail, password: testPassword, rememberMe: true }),
     });
-    expect(registration.status).toBe(200);
+    expect(registration.status, `Registration failed: ${await registration.clone().text()}`).toBe(200);
     const registered = await registration.json();
     expect(registered.user.email).toBe(registrationEmail);
     expect(typeof registered.user.id).toBe("string");

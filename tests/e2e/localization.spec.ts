@@ -6,7 +6,7 @@ test("patient directory search resets pagination and adapts to French and Arabic
     for (const width of [1920, 1366, 390]) {
       await page.setViewportSize({ width, height: 950 });
       await page.goto("/patients?page=3&status=active&pageSize=10");
-      await expect(page.locator(".patients-directory-page")).toBeVisible();
+      await expect(page.locator(".patients-directory-page:not([aria-busy='true'])")).toBeVisible();
       await expect(page.locator(".patient-metrics")).toBeVisible();
       await expect(page.locator(".patient-search-form")).toBeVisible();
       await expect(page.locator("html")).toHaveAttribute("lang", locale);
@@ -35,11 +35,14 @@ test("appointment picker stays compact at desktop and mobile widths in French an
       await expect(page.locator(".booking-page")).toBeVisible();
       await expect(page.locator(".booking-form-card")).toBeVisible();
       await expect(page.locator(".appointment-slot-list")).toBeVisible();
-      const columns = await page.locator(".appointment-slot-list").evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(" ").length);
-      expect(columns).toBe(width === 390 ? 2 : 4);
+      const columns = await page.locator(".appointment-slot-list").evaluate((element) => {
+        const firstEightSlots = Array.from(element.querySelectorAll<HTMLElement>(".appointment-slot")).slice(0, 8);
+        return new Set(firstEightSlots.map((slot) => Math.round(slot.getBoundingClientRect().left))).size;
+      });
+      await page.screenshot({ path: `test-results/appointment-picker-${locale}-${width}.png`, fullPage: true });
+      expect(columns, `slot columns at requested ${width}px viewport; actual ${await page.evaluate(() => document.documentElement.clientWidth)}px`).toBe(width === 390 ? 2 : 4);
       if (locale === "ar") await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
       if (locale === "fr") await expect(page.locator("html")).toHaveAttribute("lang", "fr");
-      await page.screenshot({ path: `test-results/appointment-picker-${locale}-${width}.png`, fullPage: true });
     }
   }
 });
@@ -67,7 +70,7 @@ test("major application routes render with each supported locale", async ({ page
   };
   const landingHeadings = {
     en: "Your practice deserves a digital presence as thoughtful as your care.",
-    fr: "Votre cabinet mérite une présence numérique aussi soignée que vos soins.",
+    fr: "Votre cabinet mérite une présence numérique à la hauteur de vos soins.",
     ar: "تستحق عيادتك حضوراً رقمياً يعبّر عن عنايتك بالمرضى.",
   };
   for (const locale of ["en", "fr", "ar"] as const) {
@@ -83,7 +86,18 @@ test("major application routes render with each supported locale", async ({ page
       await expect(page).toHaveTitle(titles[locale]);
       if (route === "/dashboard") await expect(page.locator(".app-page-context")).toHaveCount(0);
       else await expect(page.locator(".app-page-context")).toHaveText(contextLabel[locale]);
-      await expect(page.locator("main")).toBeVisible();
+      await expect(page.locator(".app-main > main:not([aria-busy='true']):not([role='status'])")).toBeVisible();
+      if (["/dashboard", "/calendar", "/appointments", "/patients", "/waiting-room", "/clinic-hours"].includes(route)) {
+        if (locale === "en") {
+          await page.setViewportSize({ width: 1440, height: 1000 });
+          await page.screenshot({ path: `test-results/priority4-review/${route.slice(1)}-en-desktop.png`, fullPage: true });
+        } else if (locale === "ar") {
+          await page.setViewportSize({ width: 1440, height: 1000 });
+          await page.screenshot({ path: `test-results/priority4-review/${route.slice(1)}-ar-desktop.png`, fullPage: true });
+          await page.setViewportSize({ width: 390, height: 844 });
+          await page.screenshot({ path: `test-results/priority4-review/${route.slice(1)}-ar-mobile.png`, fullPage: true });
+        }
+      }
     }
     await page.goto("/patients/new");
     await expect(page.getByLabel(locale === "fr" ? "Nom complet" : locale === "ar" ? "الاسم الكامل" : "Full name")).toBeVisible();
@@ -119,7 +133,7 @@ test("major application routes render with each supported locale", async ({ page
   const appointmentDateTime = `${appointmentDate.getFullYear()}-${pad(appointmentDate.getMonth() + 1)}-${pad(appointmentDate.getDate())}T10:00`;
   await page.locator('#appointment-date-filter [name="date"]').fill(appointmentDateTime.slice(0, 10));
   await page.getByRole("button", { name: "Show slots" }).click();
-  await page.getByRole("radio", { name: /^10:00–10:30 Available$/ }).check();
+  await page.getByRole("radio", { name: /^10:00 Available$/ }).check();
   await page.locator('[name="patientId"]').selectOption({ label: patientName });
   await page.getByLabel("Appointment notes").fill(appointmentNote);
   await page.getByRole("button", { name: "Book appointment" }).click();

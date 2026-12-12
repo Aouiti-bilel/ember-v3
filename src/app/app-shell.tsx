@@ -11,11 +11,12 @@ import { LocalizedSkipLink } from "./localized-skip-link";
 export function AppShell({ children, locale }: { children: ReactNode; locale: Locale }) {
   const pathname = usePathname();
   const isPublicLanding = pathname === "/";
+  const isAuthenticationPage = pathname === "/sign-in" || pathname === "/sign-up";
   return (
-    <div className={isPublicLanding ? "public-site-shell" : `app-shell${pathname === "/dashboard" ? " app-shell-dashboard" : ""}`}>
+    <div className={isPublicLanding ? "public-site-shell" : isAuthenticationPage ? "auth-site-shell" : `app-shell${pathname === "/dashboard" ? " app-shell-dashboard" : ""}`}>
       <LocaleProvider initialLocale={locale}>
         <LocalizedSkipLink />
-        {isPublicLanding ? children : <CustomizerProvider><PrimaryNavigation>{children}</PrimaryNavigation></CustomizerProvider>}
+        {isPublicLanding || isAuthenticationPage ? children : <CustomizerProvider><PrimaryNavigation>{children}</PrimaryNavigation></CustomizerProvider>}
       </LocaleProvider>
     </div>
   );
